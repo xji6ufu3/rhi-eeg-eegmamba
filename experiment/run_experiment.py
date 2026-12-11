@@ -17,6 +17,7 @@ import csv
 import datetime as dt
 import json
 import sys
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,7 +92,17 @@ def main(argv=None):
     else:
         from ui import PsychoPyUI
         ui = PsychoPyUI(tuple(cfg["screen"]["size"]), cfg["screen"]["fullscreen"], cfg["metronome"]["beep_dur"])
-        trig = make_trigger(cfg, a.trigger)
+        try:
+            trig = make_trigger(cfg, a.trigger)
+        except Exception:
+            traceback.print_exc()
+            print("\n!! Could not open the trigger port (see above). Check the address/driver, or test with "
+                  "--trigger dummy.", file=sys.stderr)
+            sys.stderr.flush()
+            ui.close()
+            return
+    print(f"{sid}: {len(sched)} blocks, start at block {a.start_block}, trigger = {type(trig).__name__}, "
+          f"log -> {out_dir}", flush=True)
     log = Logger(out_dir, sid)
 
     def event(name, code, blk=None):
@@ -160,7 +171,16 @@ def main(argv=None):
         ui.wait_key(text="實驗結束！請停止 CURRY 錄製並存檔。\n按 space 關閉")
     except KeyboardInterrupt:
         event("aborted", None)
-        print(f"Aborted. Resume with --start-block <next block>. Log: {out_dir}")
+        print(f"Aborted. Resume with --start-block <block that was interrupted>. Log: {out_dir}")
+    except Exception:
+        # print BEFORE the UI closes: PsychoPy's core.quit() exits the interpreter and would hide the traceback
+        print("\n!! The experiment stopped because of an error:\n", file=sys.stderr)
+        traceback.print_exc()
+        sys.stderr.flush()
+        try:
+            event("error", None)
+        except Exception:
+            pass
     finally:
         log.close()
         trig.close()

@@ -47,7 +47,8 @@ class ConsoleUI:
 
 class PsychoPyUI:
     def __init__(self, size=(1280, 800), fullscreen=False, beep_dur=0.05):
-        from psychopy import core, event, visual, sound
+        from psychopy import core, event, logging, visual, sound
+        logging.console.setLevel(logging.ERROR)   # hide harmless font / monitor-spec warnings
         self.core, self.event, self.visual, self.sound = core, event, visual, sound
         self.win = visual.Window(size=size, fullscr=fullscreen, color="black", units="norm")
         self.text = visual.TextStim(self.win, text="", height=0.07, wrapWidth=1.8, color="white",
