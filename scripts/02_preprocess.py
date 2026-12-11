@@ -37,6 +37,10 @@ def main(argv=None):
         raw = io.read_raw(a.eeg or io.find_eeg_file(raw_dir))
         log, _ = io.read_log(raw_dir, sid)
         log, ainfo = io.align(raw, log, a.offset)
+        log, redone = io.keep_last_attempt(log)
+        if redone:
+            print(f"  blocks started more than once (resumed): {redone} -> keeping the last attempt")
+        ainfo["redone_blocks"] = redone
         log.to_csv(der / f"{sid}_events_aligned.csv", index=False)
         blocks = io.block_table(log)
         blocks.to_csv(der / f"{sid}_blocks.csv", index=False)

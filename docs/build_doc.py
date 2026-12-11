@@ -280,7 +280,7 @@ T(["ID", "功能需求", "實作位置"], [
     ["FR-4", "每個條件後收集 3 題 1–7 分問卷並記錄", "ui.rating, *_ratings.csv"],
     ["FR-5", "Esc 中止、--start-block 續跑", "run_experiment.py"],
     ["FR-6", "無 PsychoPy 也能模擬彩排 (加速時間)", "ConsoleUI, --simulate"],
-    ["FR-7", "讀取 CURRY 或匯出格式；EEG trigger 與 CSV 自動對齊並校正時鐘漂移；trigger 失效時可用 --offset", "io.align"],
+    ["FR-7", "讀取 CURRY 或匯出格式；EEG trigger 與 CSV 自動對齊並校正時鐘漂移 (續跑時逐段對齊、重做的 block 取最後一次)；trigger 失效時可用 --offset", "io.align"],
     ["FR-8", "前處理、切段、統計、解碼、分類各為獨立指令，輸出圖表與 JSON/CSV", "scripts/02–06"],
     ["FR-9", "EEGMamba 凍結特徵擷取 (任意通道子集)，可選擇微調最後 n 層", "foundation.py"],
     ["FR-10", "跨受試者彙整表", "07_summary.py"],
@@ -377,7 +377,7 @@ N(["前一天：充電、列印紀錄表與同意書、準備隔板 / 協助者 
    "test_trigger.py 確認 CURRY 收到所有測試碼。",
    "CURRY 開始錄製 → 執行 run_experiment.py --sub N → 按 space 開始。",
    "每個 block：依畫面佈置 → 受試者注視眼前的手、身體不動 → 實驗者依 beep 同步戳兩隻手 → 問卷口頭回答由實驗者輸入。",
-   "異常 (咳嗽、移動、trigger 未亮) 記在紀錄表 (block 編號 + 時間)；嚴重時按 Esc，之後用 --start-block 續跑。",
+   "異常 (咳嗽、移動、trigger 未亮) 記在紀錄表 (block 編號 + 時間)；嚴重時按 Esc，CURRY 保持錄製，之後用 --start-block 續跑。",
    "結束：停止錄製、存檔、匯出；把 EEG 檔與 data/raw/sub-XX 的 CSV 一起備份兩份。",
    "當天執行 01_inspect_raw.py，確認對齊無誤後再讓受試者離開 (必要時補錄)。"])
 T(["欄位", "填寫"], [["受試者代號 / 日期 / 實驗者", ""], ["慣用手 / 年齡 / 睡眠時數", ""],
@@ -434,8 +434,10 @@ H("6.3 正式收資料", 2)
 CMD("CURRY 已開始錄製、受試者就位。", "python experiment/run_experiment.py --sub 1",
     "顯示每個 block 的佈置說明 → 實驗者按 space → 倒數 → 60 s 戳點 (高音 = 按壓、低音 = 放開，畫面顯示 induction/analysis) → "
     "問卷 (實驗者按 1–7) → 甩手 30 s → 靜止 30 s。每個事件即時送 trigger 並寫入 CSV。")
-CMD("中途當機或按了 Esc。", "python experiment/run_experiment.py --sub 1 --start-block 7",
-    "從第 7 個 block 繼續；CSV 以附加模式寫入，條件順序與原本相同。CURRY 可另存新檔，分析時把兩段分開處理或合併前先確認。")
+CMD("中途當機或按了 Esc。", "python experiment/run_experiment.py --sub 1 --trigger parallel --start-block 7",
+    "從第 7 個 block 繼續 (被中斷的 block 要整個重做，所以填中斷的那個 block 編號)；CSV 以附加模式寫入，條件順序與原本相同。"
+    "CURRY 不要停止錄製，讓整場只有一個 EEG 檔。分析時會依每次啟動自動分段對齊 (每次啟動時鐘都從 0 開始)，"
+    "被重做的 block 只保留最後一次。")
 
 H("6.4 每位受試者錄完當天", 2)
 CMD("把 CURRY 檔 (或匯出的 EDF/BDF) 複製到 data/raw/sub-01/ 後。", "py scripts/01_inspect_raw.py --sub 1",
