@@ -1,0 +1,97 @@
+# =====================================================================
+# 分析設定檔 (scripts/*.py 共用)
+# =====================================================================
+paths:
+  raw_dir: data/raw                 # 原始 EEG + PsychoPy CSV
+  deriv_dir: data/derivatives       # 前處理後資料、epochs、特徵
+  results_dir: results              # 統計、解碼、分類結果與圖
+  weights: models/pretrained_EEGMamba.pth   # EEGMamba 官方權重 (scripts/00_download_weights.py 下載)
+
+# 32 通道固定順序 (EEGMamba 對通道順序敏感，必須所有受試者一致)
+# !!! 到現場先用 `python scripts/01_inspect_raw.py <file>` 印出實際通道名稱，再修改本清單 !!!
+channels:
+  - Fp1
+  - Fp2
+  - F7
+  - F3
+  - Fz
+  - F4
+  - F8
+  - FT7
+  - FC3
+  - FCz
+  - FC4
+  - FT8
+  - T7
+  - C3
+  - Cz
+  - C4
+  - T8
+  - TP7
+  - CP3
+  - CPz
+  - CP4
+  - TP8
+  - P7
+  - P3
+  - Pz
+  - P4
+  - P8
+  - O1
+  - Oz
+  - O2
+  - PO3
+  - PO4
+eog_channels: [HEO, VEO]            # 若 CURRY 有 EOG 通道，用於 ICA 偵測眼動 (沒有就留空)
+
+# 通道分區 (region-wise decoding：檢查分類靠的是視覺還是感覺運動)
+regions:
+  occipital:        [O1, Oz, O2, PO3, PO4, P7, P8]
+  centro_parietal:  [FC3, FCz, FC4, C3, Cz, C4, CP3, CPz, CP4, P3, Pz, P4]
+  frontal:          [Fp1, Fp2, F7, F3, Fz, F4, F8]
+
+preprocess:
+  l_freq: 0.3                       # 與 EEGMamba 預訓練一致
+  h_freq: 75.0
+  notch: 60.0                       # 台灣市電 60 Hz
+  resample: 200                     # EEGMamba 需要 200 Hz
+  reference: average
+  ica: true
+  ica_n_components: 20
+  ica_random_state: 97
+  ica_decim: 2                      # ICA 擬合時每 2 點取 1 點以加速
+  bad_channel_z: 5.0                # 標準差 z>5 的通道自動標為壞通道 (仍需人工確認)
+
+epoching:
+  discard_first: 20.0               # 每個條件丟掉前 20 s (induction)
+  analysis_len: 40.0                # 保留 20~60 s
+  seg_len: 4.0                      # 4 s 片段 → 每 block 10 段 → 32×4×200
+  rest_skip: 5.0                    # rest 期丟掉前 5 s 後切片段 (positive control)
+  reject_uv: 250.0                  # 片段峰對峰值 > 250 µV 標記為 bad (ICA 後仍異常的雜訊)
+  tap_tmin: -1.0                    # tap-locked epoch (press onset)
+  tap_tmax: 5.0
+
+bands:                              # Hz
+  delta: [1, 4]
+  theta: [4, 8]
+  alpha_mu: [8, 13]
+  beta: [13, 30]
+  gamma: [30, 45]
+
+stats:
+  n_perm: 2000
+  alpha: 0.05
+
+classify:
+  cv: leave_one_round_out           # 5 folds；同一 block 的片段不會同時出現在 train/test
+  n_perm: 500                       # block-level permutation test 次數
+  svm_C: [0.01, 0.1, 1.0]
+  lr_C: [0.001, 0.01, 0.1]
+  finetune:
+    enabled: false                  # 小樣本建議先 false；有時間再開
+    epochs: 10
+    lr_backbone: 1.0e-5
+    lr_head: 1.0e-3
+    batch_size: 8
+    train_last_n_layers: 2          # 只解凍最後 n 層 Mamba2 block
+seed: 42

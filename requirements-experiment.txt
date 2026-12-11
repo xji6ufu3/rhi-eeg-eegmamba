@@ -1,0 +1,6 @@
+# Experiment (stimulus) computer.
+# Easiest: install "PsychoPy Standalone" (Windows) and run the script with its bundled Python,
+# or create a separate environment:  conda create -n psychopy python=3.10 ; pip install -r requirements-experiment.txt
+psychopy
+pyyaml
+pyserial        # only if the Arduino / USB-serial trigger backend is used

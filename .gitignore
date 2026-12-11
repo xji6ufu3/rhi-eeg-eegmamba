@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Participant EEG data and everything derived from it (never commit human-subject data)
+data/
+results/
+
+# Model weights (third-party, ~13 MB; get them with scripts/00_download_weights.py)
+models/*
+!models/.gitkeep
+
+# Generated documents / OS / editor files
+*.docx
+*.pdf
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

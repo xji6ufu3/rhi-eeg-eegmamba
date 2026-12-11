@@ -1,0 +1,52 @@
+# =====================================================================
+# 實驗設定檔 (experiment/run_experiment.py 讀取)
+# 視觸覺 (RHI-like) 實驗：觀看的手 3 條件 × 受刺激手 1~2 隻 × 5 輪
+# 修改本檔即可調整時間參數，不必改程式碼。
+# =====================================================================
+
+# 受刺激的手：Phase 1 只做一隻手 ["R"]；Phase 2 改成 ["R", "L"]
+hands: ["R"]
+
+# 觀看的手 (類別)。順序決定 trigger 代碼 (index 1,2,3)
+viewed_hands: ["Own", "Other", "Print"]
+
+n_rounds: 5                 # 每位受試者做幾輪
+order_seed_base: 2026       # 條件順序亂數種子 = base + 受試者編號 (可重現)
+
+timing:                     # 單位：秒
+  tapping: 60               # 每個條件的戳點總長 (前 20 s induction 丟棄，後 40 s 分析)
+  press: 3                  # 每次「按壓」3 s
+  release: 3                # 每次「放開」3 s
+  shake: 30                 # 條件之間甩手
+  rest: 30                  # 甩手後靜止不動 (可當作 rest / positive control)
+  questionnaire_max: 60     # 問卷最長等待時間
+
+# 節拍提示 (給實驗者)：在 press / release 切換時發出短 beep
+metronome:
+  beep: true
+  beep_freq_press: 1000     # Hz
+  beep_freq_release: 600
+  beep_dur: 0.05
+
+# 擁有感問卷 (1~7 Likert，每個條件結束後回答；受試者口頭回答由實驗者鍵入)
+questionnaire:
+  scale_min: 1
+  scale_max: 7
+  items:
+    - {id: Q1_ownership, text: "我感覺眼前看到的那隻手是我自己的手"}
+    - {id: Q2_touch,     text: "我感覺觸碰的位置就是我看到棒子碰到的地方"}
+    - {id: Q3_control,   text: "我感覺我好像有不只一隻手 (控制題)"}
+
+# Trigger 設定
+trigger:
+  backend: dummy            # dummy | parallel | serial  (上機前用 dummy；教學時段再改 parallel)
+  parallel_address: 0x3FF8  # 助教範例位址；到現場以裝置管理員確認
+  serial_port: COM3         # 若用 USB-TTL / Arduino 轉送
+  pulse_ms: 10              # 脈衝寬度
+  send_tap_triggers: true   # 每次 press/release 也送 trigger (供 tap-locked 分析)
+
+# 輸出
+output_dir: data/raw
+screen:
+  fullscreen: false
+  size: [1280, 800]
