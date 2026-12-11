@@ -17,6 +17,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
+sys.path.insert(0, str(ROOT))
+from rhi_eeg.config import load_experiment  # noqa: E402
+from rhi_eeg.schedule import make_schedule  # noqa: E402
 
 
 def run(args):
@@ -32,10 +35,12 @@ def main():
     out = ROOT / "data" / "raw" / "sub-99"
     for f in out.glob("sub-99_task-rhi_*.csv"):
         f.unlink()
-    run([ROOT / "experiment" / "run_experiment.py", "--sub", "99", "--simulate", "--speed", "200", "--start-block", "13"])
+    n_blocks = len(make_schedule(99, load_experiment()))
+    run([ROOT / "experiment" / "run_experiment.py", "--sub", "99", "--simulate", "--speed", "200",
+         "--start-block", n_blocks - 2])
     ev = pd.read_csv(out / "sub-99_task-rhi_events.csv", encoding="utf-8-sig")
     n_press = (ev["event"] == "tap_press").sum()
-    checks.append(("experiment dry run: 3 blocks x 10 presses logged", n_press == 30 and (ev["event"] == "exp_end").any()))
+    checks.append(("experiment dry run: last 3 blocks x 10 presses logged", n_press == 30 and (ev["event"] == "exp_end").any()))
     # 2 + 3. synthetic data
     run([ROOT / "scripts" / "01_make_synthetic.py", "--sub", "90", "--effect", "1.0"])
     run([ROOT / "scripts" / "01_make_synthetic.py", "--sub", "91", "--effect", "0.0"])
@@ -44,14 +49,19 @@ def main():
     res = ROOT / "results"
     t90 = pd.read_csv(res / "sub-90" / "sub-90_classify_table.csv")
     t91 = pd.read_csv(res / "sub-91" / "sub-91_classify_table.csv")
-    bp90 = t90[(t90.task == "viewed_R") & (t90.model == "BP + LDA")].bal_acc.iloc[0]
-    bp91 = t91[(t91.task == "viewed_R") & (t91.model == "BP + LDA")].bal_acc.iloc[0]
-    tr90 = t90[(t90.task == "tap_vs_rest_R") & (t90.model == "BP + LDA")].bal_acc.iloc[0]
-    checks.append((f"known effect recovered (BP+LDA viewed acc {bp90:.2f} > 0.6)", bp90 > 0.6))
-    checks.append((f"no effect -> near chance (BP+LDA viewed acc {bp91:.2f} < 0.55)", bp91 < 0.55))
-    checks.append((f"positive control tap vs rest (acc {tr90:.2f} > 0.8)", tr90 > 0.8))
+    def acc(t, task):
+        return t[(t.task == task) & (t.model == "BP + LDA")].bal_acc.iloc[0]
     st = json.load(open(res / "sub-90" / "sub-90_stats_summary.json", encoding="utf-8"))
-    checks.append(("permutation F test finds significant channels", len(st.get("R_significant_fwer", [])) > 0))
+    for hand in load_experiment()["hands"]:
+        bp90, bp91, tr90 = acc(t90, f"viewed_{hand}"), acc(t91, f"viewed_{hand}"), acc(t90, f"tap_vs_rest_{hand}")
+        checks.append((f"[{hand}] known effect recovered (BP+LDA viewed acc {bp90:.2f} > 0.6)", bp90 > 0.6))
+        checks.append((f"[{hand}] no effect -> near chance (BP+LDA viewed acc {bp91:.2f} < 0.55)", bp91 < 0.55))
+        checks.append((f"[{hand}] positive control tap vs rest (acc {tr90:.2f} > 0.8)", tr90 > 0.8))
+        checks.append((f"[{hand}] permutation F test finds significant channels",
+                       len(st.get(f"{hand}_significant_fwer", [])) > 0))
+    if "hand" in set(t90.task):
+        h90 = acc(t90, "hand")
+        checks.append((f"stimulated hand L vs R decodable (acc {h90:.2f} > 0.8)", h90 > 0.8))
     print("\n================ SMOKE TEST ================")
     for name, ok in checks:
         print(("PASS  " if ok else "FAIL  ") + name)

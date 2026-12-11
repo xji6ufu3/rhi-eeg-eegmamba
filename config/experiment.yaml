@@ -4,8 +4,8 @@
 # 修改本檔即可調整時間參數，不必改程式碼。
 # =====================================================================
 
-# 受刺激的手：Phase 1 只做一隻手 ["R"]；Phase 2 改成 ["R", "L"]
-hands: ["R"]
+# 受刺激的手：["R", "L"] = 左右手都做 (每輪 6 個 block)；只做右手改成 ["R"]
+hands: ["R", "L"]
 
 # 觀看的手 (類別)。順序決定 trigger 代碼 (index 1,2,3)
 viewed_hands: ["Own", "Other", "Print"]
@@ -43,7 +43,7 @@ trigger:
   parallel_address: 0x3FF8  # 助教範例位址；到現場以裝置管理員確認
   serial_port: COM3         # 若用 USB-TTL / Arduino 轉送
   pulse_ms: 10              # 脈衝寬度
-  send_tap_triggers: true   # 每次 press/release 也送 trigger (供 tap-locked 分析)
+  send_tap_triggers: false  # 不為每次按壓送 trigger：beep 與實際按壓差 >100 ms，不用於分析
 
 # 輸出
 output_dir: data/raw

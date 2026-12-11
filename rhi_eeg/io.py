@@ -160,8 +160,13 @@ def keep_last_attempt(log):
     return log[keep].reset_index(drop=True), dropped
 
 
+TAP_ONSET_AFTER_BLOCK_START = 0.1   # run_experiment.py starts the first tap cycle 0.1 s after block_start
+
+
 def block_table(log):
-    """One row per block: tapping onset (first press), rest start / end, labels (EEG time, s)."""
+    """One row per block: tapping onset, rest start / end, labels (EEG time, s).
+    The tapping onset is taken from the block_start marker (+0.1 s, as programmed), not from the
+    individual press events, whose timing is only the beep time."""
     rows = []
     for b, g in log[log["block"].notna() & (log["block"] != "")].groupby("block"):
         g = g.set_index("event")
@@ -171,6 +176,6 @@ def block_table(log):
             v = g.loc[name, "eeg_time"] if name in g.index else np.nan
             return float(v.iloc[0]) if isinstance(v, pd.Series) else float(v)
         rows.append({"block": int(float(b)), "round": int(float(first["round"])), "hand": first["hand"],
-                     "viewed": first["viewed"], "tap_on": tt("tap_press"), "block_end": tt("block_end"),
+                     "viewed": first["viewed"], "tap_on": tt("block_start") + TAP_ONSET_AFTER_BLOCK_START, "block_end": tt("block_end"),
                      "rest_start": tt("rest_start"), "rest_end": tt("rest_end")})
     return pd.DataFrame(rows).sort_values("block").reset_index(drop=True)

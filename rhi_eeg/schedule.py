@@ -1,9 +1,11 @@
 """Condition order for one participant.
 
-Hands are run in blocks (Phase 1: one hand for all rounds; Phase 2: the other hand).
-Within each hand, every round presents all viewed-hand conditions once, in a different
-permutation per round (as many distinct permutations as possible -> counterbalanced order,
-so condition is not confounded with time / fatigue). Reproducible from the subject number.
+Each round contains every (stimulated hand x viewed hand) condition once -- with two hands that is
+6 blocks per round.  Inside a round the blocks of one hand are run together (the set-up is moved to
+the other side only once per round), and which hand goes first alternates from round to round and
+between participants, so neither hand nor condition is confounded with time / fatigue.
+Within each hand the three viewed-hand conditions follow a different permutation in every round.
+Reproducible from the subject number.
 """
 import itertools
 import random
@@ -12,13 +14,17 @@ import random
 def make_schedule(subject, cfg):
     rng = random.Random(int(cfg["order_seed_base"]) + int(subject))
     views = list(cfg["viewed_hands"])
-    perms = list(itertools.permutations(views))
+    hands = list(cfg["hands"])
+    perms = {}
+    for hand in hands:                       # independent counterbalanced orders per hand
+        p = list(itertools.permutations(views))
+        rng.shuffle(p)
+        perms[hand] = p
     blocks, b = [], 0
-    for hand in cfg["hands"]:
-        rng.shuffle(perms)
-        for r in range(cfg["n_rounds"]):
-            order = perms[r % len(perms)]
-            for v in order:
+    for r in range(cfg["n_rounds"]):
+        order_h = hands if (int(subject) + r) % 2 == 0 else hands[::-1]
+        for hand in order_h:
+            for v in perms[hand][r % len(perms[hand])]:
                 b += 1
                 blocks.append({"block": b, "round": r + 1, "hand": hand, "viewed": v})
     return blocks

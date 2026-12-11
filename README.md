@@ -9,7 +9,7 @@
 
 ## 研究問題
 
-受試者右手被節拍式地戳點（按壓 3 s / 放開 3 s），同時觀看三種「被戳的手」之一：
+受試者的左手或右手被節拍式地戳點（按壓 3 s / 放開 3 s），同時觀看三種「被戳的手」之一，共 2 × 3 = 6 種段落：
 
 | 條件 | 觀看的手 |
 |---|---|
@@ -21,10 +21,10 @@
 
 ## 實驗設計
 
-- 每位受試者 5 輪 (round)，每輪 3 個 block，條件順序在每輪間平衡（依受試者編號固定隨機種子）。
+- 每位受試者 5 輪 (round)，每輪 6 個 block（左右手各 3 個條件）。同一隻手的 3 個 block 連著做，先做哪隻手每輪輪替；條件順序在每輪間平衡（依受試者編號固定隨機種子）。
 - 每個 block：60 s 戳點 → 所有權問卷 (Q1 擁有感、Q2 觸覺歸屬、Q3 控制感，1–7 分) → 甩手 30 s → 靜止休息 30 s。
 - 分析只取每個 block 的第 20–60 s，切成 10 段 4 s 片段；休息段作為「戳點 vs 靜止」的陽性對照 (mu/beta ERD)。
-- 錄製：32 通道 EEG、CURRY 9；trigger 經平行埠 (預設 `0x3FF8`)，也支援序列埠 / Arduino 壓電觸發。
+- 錄製：32 通道 EEG、CURRY 9；block 層級的 trigger 經平行埠 (預設 `0x3FF8`) 送出。每次按壓的時間只來自 beep，與實際碰觸相差 >100 ms，因此不送按壓 trigger、分析也不使用按壓時間。
 
 ## 分析流程
 
@@ -32,9 +32,9 @@
 CURRY EEG + PsychoPy CSV
    │ 01  檢查通道、trigger、時鐘對齊 (線性擬合漂移)
    │ 02  前處理：notch → 0.3–75 Hz → 200 Hz → 壞通道 → ICA (EOG) → 平均參考
-   │ 03  切段：4 s 片段 (N, 32, 800) + press-locked epochs
-   │ 04  統計：block 層級置換 F 檢定 (max-stat FWER)、tap vs rest、TFR、問卷 Friedman
-   │ 05  解碼：逐通道 / 頻帶 / 腦區 / 時間位置 / 時間解析 (shrinkage LDA)
+   │ 03  切段：4 s 片段 (N, 32, 800)，戳點與靜止各自切段
+   │ 04  統計：block 層級置換 F 檢定 (max-stat FWER)、tap vs rest（對側 C3 / C4）、問卷 Friedman
+   │ 05  解碼：逐通道 / 頻帶 / 腦區 / block 內時間位置 (shrinkage LDA)
    │ 06  分類：頻帶功率 (BP) vs EEGMamba 凍結特徵 (A: 200 維, B: 32×200 維) ± 微調
    │ 07  彙整成報告用表格
    ▼
@@ -104,7 +104,7 @@ experiment/
   run_experiment.py    刺激程式 (PsychoPy / --simulate)
   ui.py  triggers.py   畫面與 trigger 後端 (parallel / serial / dummy)
   test_trigger.py      trigger 硬體測試
-  arduino/rhi_trigger/ 選用：Arduino + 壓電薄膜觸發
+  arduino/rhi_trigger/ 壓電薄膜觸發 (本次未使用)
 rhi_eeg/               共用函式庫：event_codes, schedule, io, preprocess, epoching, features,
                        stats, decoding, eegmamba_torch, foundation, classify, synthetic
 scripts/               00–07 依序執行的步驟、run_pipeline.py、99_smoke_test.py

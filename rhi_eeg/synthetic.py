@@ -2,7 +2,7 @@
 
 1. run the experiment script in --simulate mode logic (schedule + timing) to get a CSV log,
 2. build a 32-channel 1000-Hz mne Raw with pink-ish noise + alpha, plus:
-     - tapping: mu/beta suppression over the contralateral sensorimotor cortex (C3 for right hand)
+     - tapping: mu/beta suppression over the contralateral sensorimotor cortex (C3 right hand, C4 left hand)
      - condition effect (known ground truth): centro-parietal alpha/beta lower for Own < Other < Print
      - a short tap-evoked response at each press
      - 60-Hz line noise and occasional blinks on Fp1/Fp2 (to exercise the filters / ICA)
@@ -33,10 +33,10 @@ def simulate_log(sub, ecfg, setup_s=20.0, q_s=15.0):
     ratings, last = [], None
     rng = np.random.default_rng(int(sub))
     for b in make_schedule(sub, ecfg):
-        if (b["hand"], b["round"]) != last:
+        if b["round"] != last:
             t += 1.0
             add("round_start", EC.ROUND_BASE + b["round"], b)
-            last = (b["hand"], b["round"])
+            last = b["round"]
         t += setup_s + 3
         add("block_start", EC.block_code(b["hand"], b["viewed"]), b)
         on = t + 0.1
@@ -87,7 +87,9 @@ def make_raw(log, dur, ch_names, sub=90, sf=1000.0, effect=1.0, clock_drift=1.00
     alpha = _band_noise(rng, n, sf, 8, 13)
     beta = _band_noise(rng, n, sf, 15, 25)
     alpha, beta = alpha / alpha.std() * 6.0, beta / beta.std() * 3.0
-    gain = np.ones(n)        # modulation of sensorimotor/parietal rhythms
+    # modulation of sensorimotor rhythms, separately for the left and right hemisphere:
+    # touching the RIGHT hand suppresses mu/beta mostly over the LEFT hemisphere (C3) and vice versa
+    gainL, gainR = np.ones(n), np.ones(n)
     occ = np.ones(n)
     lg = log.copy()
     lg["te"] = lg["t"].astype(float) * clock_drift + t_offset               # EEG clock != PsychoPy clock
@@ -95,17 +97,26 @@ def make_raw(log, dur, ch_names, sub=90, sf=1000.0, effect=1.0, clock_drift=1.00
     for _, b in blocks.iterrows():
         on = b["te"] + 0.1
         i0, i1 = int(on * sf), int((on + 60) * sf)
-        gain[i0:i1] = 0.8 * (1 - effect + effect * COND_GAIN[b["viewed"]]) if effect else 0.8
+        g = 0.8 * (1 - effect + effect * COND_GAIN[b["viewed"]]) if effect else 0.8
+        contra, ipsi = (gainL, gainR) if b.get("hand", "R") == "R" else (gainR, gainL)
+        contra[i0:i1] = g
+        ipsi[i0:i1] = 0.5 * (1 + g)          # weaker ipsilateral suppression
         occ[i0:i1] = 1.0
     pos = {c: i for i, c in enumerate(ch_names)}
-    w_sm = np.array([1.0 if c in ("C3", "CP3", "FC3", "Cz", "CPz", "P3", "Pz", "C4", "CP4") else 0.25 for c in ch_names])
+    left = ("C3", "CP3", "FC3", "P3")
+    right = ("C4", "CP4", "FC4", "P4")
+    mid = ("Cz", "CPz", "Pz")
+    wL = np.array([1.0 if c in left else 0.5 if c in mid else 0.1 for c in ch_names])
+    wR = np.array([1.0 if c in right else 0.5 if c in mid else 0.1 for c in ch_names])
     w_occ = np.array([1.0 if c in ("O1", "Oz", "O2", "PO3", "PO4") else 0.2 for c in ch_names])
-    data += np.outer(w_sm, (alpha + beta) * gain) + np.outer(w_occ, alpha * 1.2 * occ)
-    # tap-evoked response at each press (contralateral C3)
+    data += np.outer(wL, (alpha + beta) * gainL) + np.outer(wR, (alpha + beta) * gainR) \
+        + np.outer(w_occ, alpha * 1.2 * occ)
+    # tap-evoked response at each press, over the hemisphere contralateral to the touched hand
     erp = np.exp(-((np.arange(int(0.5 * sf)) / sf - 0.15) ** 2) / (2 * 0.04 ** 2)) * 6.0
-    for te in lg.loc[lg["event"] == "tap_press", "te"]:
-        i = int(te * sf)
-        for ch, w in (("C3", 1.0), ("CP3", 0.8), ("Cz", 0.5)):
+    for _, e in lg[lg["event"] == "tap_press"].iterrows():
+        i = int(e["te"] * sf)
+        chs = ("C3", "CP3") if e.get("hand", "R") == "R" else ("C4", "CP4")
+        for ch, w in ((chs[0], 1.0), (chs[1], 0.8), ("Cz", 0.5)):
             if ch in pos and i + len(erp) < n:
                 data[pos[ch], i:i + len(erp)] += w * erp
     # line noise + blinks

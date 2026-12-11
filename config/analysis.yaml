@@ -68,7 +68,9 @@ epoching:
   seg_len: 4.0                      # 4 s 片段 → 每 block 10 段 → 32×4×200
   rest_skip: 5.0                    # rest 期丟掉前 5 s 後切片段 (positive control)
   reject_uv: 250.0                  # 片段峰對峰值 > 250 µV 標記為 bad (ICA 後仍異常的雜訊)
-  tap_tmin: -1.0                    # tap-locked epoch (press onset)
+  press_locked: false               # 以每次按壓為時間零點的 epochs / TFR / 時間解析解碼。
+                                    # 關閉：按壓時間只知道 beep，與實際碰觸差 >100 ms，不可信
+  tap_tmin: -1.0                    # (press_locked: true 時才用) press-locked epoch 範圍
   tap_tmax: 5.0
 
 bands:                              # Hz

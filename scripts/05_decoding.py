@@ -64,7 +64,9 @@ def main(argv=None):
             fig.suptitle(f"{sid} hand {hand}: {' vs '.join(classes)}")
             fig.tight_layout(); fig.savefig(res / f"{sid}_decoding_channels_{hand}.png", dpi=110)  # noqa: E702
             # time
-            fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
+            fig, ax = plt.subplots(1, 2 if ep is not None else 1, figsize=(10 if ep is not None else 5.5, 3.4),
+                                   squeeze=False)
+            ax = ax[0]
             pos = R["by_position_s"]
             ax[0].plot([p + 2 for p in pos], list(pos.values()), "o-")
             ax[0].axhline(R["chance"], ls="--", c="k", lw=1)

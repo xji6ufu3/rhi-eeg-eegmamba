@@ -3,7 +3,7 @@
 
 One block = setup (untimed) -> 60-s synchronous tapping (3 s press / 3 s release, beep cues)
             -> ownership questionnaire -> 30-s shake hand -> 30-s rest still.
-Blocks: hands (blocked) x rounds x viewed-hand conditions (order permuted per round).
+Blocks: rounds x (stimulated hand x viewed hand); see rhi_eeg/schedule.py for the order.
 Every event is sent as a trigger AND written immediately to a CSV log (crash-safe).
 
 usage
@@ -134,9 +134,9 @@ def main(argv=None):
         event("exp_start", EC.EXP_START)
         last_round = None
         for blk in blocks:
-            if (blk["hand"], blk["round"]) != last_round:
+            if blk["round"] != last_round:
                 event("round_start", EC.ROUND_BASE + blk["round"], blk)
-                last_round = (blk["hand"], blk["round"])
+                last_round = blk["round"]
             # ---- setup (untimed)
             ui.wait_key(text=f"Block {blk['block']}/{len(sched)}   第 {blk['round']} 輪   受刺激：{HAND_TEXT[blk['hand']]}\n\n"
                              f"{SETUP_TEXT[blk['viewed']]}\n\n請受試者注視眼前的手、保持不動。\n佈置完成後按 space")
