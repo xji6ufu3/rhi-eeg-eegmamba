@@ -50,7 +50,7 @@ results/
 需求：Python 3.10–3.14（開發測試於 Python 3.14、MNE 1.13、scikit-learn 1.9、PyTorch 2.14）。
 
 ```powershell
-git clone https://github.com/<your-account>/rhi-eeg-eegmamba.git
+git clone https://github.com/xji6ufu3/rhi-eeg-eegmamba.git
 cd rhi-eeg-eegmamba
 py -m pip install -r requirements-analysis.txt
 py scripts/00_download_weights.py      # 下載 EEGMamba 官方權重到 models/pretrained_EEGMamba.pth
