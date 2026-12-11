@@ -20,6 +20,13 @@ import sys
 import traceback
 from pathlib import Path
 
+# PsychoPy reads its own UTF-8 data files (e.g. translation JSON) with the default encoding; on a
+# Traditional-Chinese Windows that is cp950, which crashes (UnicodeDecodeError) when the sound is created.
+# Re-launch this script in Python UTF-8 mode so every open() defaults to UTF-8.
+if sys.platform == "win32" and not sys.flags.utf8_mode and __name__ == "__main__":
+    import subprocess
+    sys.exit(subprocess.call([sys.executable, "-X", "utf8", *sys.argv]))
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -92,6 +99,8 @@ def main(argv=None):
     else:
         from ui import PsychoPyUI
         ui = PsychoPyUI(tuple(cfg["screen"]["size"]), cfg["screen"]["fullscreen"], cfg["metronome"]["beep_dur"])
+        if cfg["metronome"]["beep"]:
+            ui.prepare_beeps([cfg["metronome"]["beep_freq_press"], cfg["metronome"]["beep_freq_release"]])
         try:
             trig = make_trigger(cfg, a.trigger)
         except Exception:

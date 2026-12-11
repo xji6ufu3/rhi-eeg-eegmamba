@@ -35,6 +35,9 @@ class ConsoleUI:
     def beep(self, freq, dur=0.05):
         pass
 
+    def prepare_beeps(self, freqs):
+        return True
+
     def rating(self, question, lo, hi):
         import random
         v = self.auto_rating if self.auto_rating is not None else random.randint(lo, hi)
@@ -89,10 +92,30 @@ class PsychoPyUI:
             raise KeyboardInterrupt("escape pressed")
         return k
 
+    def prepare_beeps(self, freqs):
+        """Create the beep sounds up front, so an audio problem shows before the first block.
+        If audio fails, warn and continue silently (the screen still shows PRESS / RELEASE)."""
+        for f in freqs:
+            try:
+                self.beeps[f] = self.sound.Sound(value=f, secs=self.beep_dur)
+            except Exception as e:                       # noqa: BLE001
+                self.sound_ok = False
+                print(f"!! Sound unavailable ({type(e).__name__}: {e}).\n"
+                      "   Continuing WITHOUT beeps: follow the PRESS / RELEASE text on screen.", flush=True)
+                return False
+        return True
+
     def beep(self, freq, dur=None):
+        if not getattr(self, "sound_ok", True):
+            return
         s = self.beeps.get(freq)
         if s is None:
-            s = self.beeps[freq] = self.sound.Sound(value=freq, secs=dur or self.beep_dur)
+            try:
+                s = self.beeps[freq] = self.sound.Sound(value=freq, secs=dur or self.beep_dur)
+            except Exception as e:                       # noqa: BLE001
+                self.sound_ok = False
+                print(f"!! Sound failed ({type(e).__name__}); continuing without beeps.", flush=True)
+                return
         s.play()
 
     def rating(self, question, lo, hi):
