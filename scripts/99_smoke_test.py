@@ -52,16 +52,13 @@ def main():
     def acc(t, task):
         return t[(t.task == task) & (t.model == "BP + LDA")].bal_acc.iloc[0]
     st = json.load(open(res / "sub-90" / "sub-90_stats_summary.json", encoding="utf-8"))
-    for hand in load_experiment()["hands"]:
-        bp90, bp91, tr90 = acc(t90, f"viewed_{hand}"), acc(t91, f"viewed_{hand}"), acc(t90, f"tap_vs_rest_{hand}")
-        checks.append((f"[{hand}] known effect recovered (BP+LDA viewed acc {bp90:.2f} > 0.6)", bp90 > 0.6))
-        checks.append((f"[{hand}] no effect -> near chance (BP+LDA viewed acc {bp91:.2f} < 0.55)", bp91 < 0.55))
-        checks.append((f"[{hand}] positive control tap vs rest (acc {tr90:.2f} > 0.8)", tr90 > 0.8))
-        checks.append((f"[{hand}] permutation F test finds significant channels",
-                       len(st.get(f"{hand}_significant_fwer", [])) > 0))
-    if "hand" in set(t90.task):
-        h90 = acc(t90, "hand")
-        checks.append((f"stimulated hand L vs R decodable (acc {h90:.2f} > 0.8)", h90 > 0.8))
+    hand = load_experiment()["hand"]
+    bp90, bp91, tr90 = acc(t90, f"viewed_{hand}"), acc(t91, f"viewed_{hand}"), acc(t90, f"tap_vs_rest_{hand}")
+    checks.append((f"[{hand}] known effect recovered (BP+LDA viewed acc {bp90:.2f} > 0.6)", bp90 > 0.6))
+    checks.append((f"[{hand}] no effect -> near chance (BP+LDA viewed acc {bp91:.2f} < 0.55)", bp91 < 0.55))
+    checks.append((f"[{hand}] positive control tap vs rest (acc {tr90:.2f} > 0.8)", tr90 > 0.8))
+    checks.append((f"[{hand}] permutation F test finds significant channels",
+                   len(st.get(f"{hand}_significant_fwer", [])) > 0))
     print("\n================ SMOKE TEST ================")
     for name, ok in checks:
         print(("PASS  " if ok else "FAIL  ") + name)

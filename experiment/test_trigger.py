@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from triggers import DummyTrigger, ParallelTrigger, SerialTrigger  # noqa: E402
 
-SEQ = [1, 2, 4, 11, 12, 13, 30, 40, 50, 60, 61, 100, 101, 64]   # 64 = TA sample code
+SEQ = [1, 2, 11, 12, 13, 21, 22, 23, 30, 40, 50, 60, 61, 100, 101, 64]   # 64 = TA sample code
 
 
 def main():

@@ -155,7 +155,7 @@ P("本文件把期末專題從「準備程式」到「繳交報告」的每一�
   "Final_Project/RHI_EEG_Project/。", size=10.5)
 B([("依據：", "作業說明 Final_Project.pdf、提案 (11/2)、進度報告 (11/30, Final_Project_Progress_Group3.pptx)、"
             "Assignment 3 EEGMamba 報告與其 Bonus 2 純 PyTorch 實作。"),
-   ("設計版本：", "以 11/30 進度報告為準：觀看的手 3 類 (Own / Other / Print) × 受刺激手 2 隻 (左 / 右) = 6 種段落、每人 5 輪、"
+   ("設計版本：", "以 11/30 進度報告為準：觀看的手 3 類 (Own / Other / Print)、每人 5 輪；之後簡化為只刺激一隻手 (左手或右手，整場固定)、"
                 "EEGMamba 凍結特徵 + SVM/LR，並與頻帶功率基準比較。"),
    ("受試者數：", "作業規定至少 2 位 (含 1 位組員)。Report_Revised 草稿寫 1 位，與規定不符，本文件一律以 ≥2 位規劃。"),
    ("AI 使用界線：", "作業允許 AI 協助寫程式；但分析流程的決定、結果解讀、模型選擇理由與報告內容須由組員完成，"
@@ -166,7 +166,7 @@ H("1. 作業要求對照表")
 T(["作業要求", "本專案的做法", "對應程式 / 產出"], [
     ["32 通道 EEG、情緒或狀態分類", "狀態分類：同步戳點時觀看 Own / Other / Print 三種手 (3 類，chance 33.3%)",
      "experiment/run_experiment.py"],
-    ["≥2 位受試者 (含組員)", "每人 5 輪 × 6 條件 (左右手 × 3) = 30 blocks，每類 50 個 4-s 片段 (符合每類 40–60 個建議)", "config/experiment.yaml"],
+    ["≥2 位受試者 (含組員)", "每人 5 輪 × 3 條件 (單手) = 15 blocks，每類 50 個 4-s 片段 (符合每類 40–60 個建議)", "config/experiment.yaml"],
     ["上機前實驗程式須完成 (trigger 除外)", "PsychoPy 實驗程式 + dummy trigger 已完成，可模擬彩排", "--simulate 模式、test_trigger.py"],
     ["統計分析 (ERP / band power / 時頻)", "頻帶功率地形圖、置換 F 檢定 (FWER)、tap vs rest、各條件 PSD、問卷 Friedman",
      "scripts/04_stats.py"],
@@ -183,8 +183,8 @@ H("2. 專案完整流程")
 H("2.1 時程 (今天 12/11 → 報告 12/20、口頭 12/21)", 2)
 T(["日期", "階段", "要完成的事", "完成標準"], [
     ["12/11–12/12", "P0 程式就緒", "安裝環境、下載權重、跑 99_smoke_test、實驗彩排、確認通道清單", "smoke test ALL PASS；彩排 CSV 完整"],
-    ["12/12–12/13", "P1 器材教學", "約助教教學；test_trigger 對照 CURRY marker；記下實際通道名稱與取樣率", "14 個測試碼全部出現在 CURRY"],
-    ["12/13–12/15", "P2 試錄 + 正式收資料", "受試者 1 (組員)、受試者 2；每人實驗約 75–90 分鐘 (不含戴帽)", "每人 30 blocks、CSV 與 EEG 檔齊全"],
+    ["12/12–12/13", "P1 器材教學", "約助教教學；test_trigger 對照 CURRY marker；記下實際通道名稱與取樣率", "16 個測試碼全部出現在 CURRY"],
+    ["12/13–12/15", "P2 試錄 + 正式收資料", "受試者 1 (組員)、受試者 2；每人實驗約 40–45 分鐘 (不含戴帽)", "每人 15 blocks、CSV 與 EEG 檔齊全"],
     ["收完當天", "P3 檢查", "01_inspect_raw：trigger 對齊殘差 < 20 ms、通道齊全", "alignment method = triggers"],
     ["12/15–12/17", "P4 分析", "02 前處理 (確認 ICA) → 03 切段 → 04 統計 → 05 解碼 → 06 分類", "results/sub-XX 圖表齊全"],
     ["12/17–12/18", "P5 彙整與解讀", "07_summary；判讀正向對照、視覺混淆、EEGMamba vs BP", "結果表、討論重點"],
@@ -210,14 +210,13 @@ P("助教規定：與助教約器材教學前，實驗設計與實驗程式必�
   "下表是上機前的檢查清單；全部打勾才去約時間。")
 T(["#", "項目", "檔案 / 指令", "驗收方式"], [
     ["1", "實驗參數定案 (時間、輪數、問卷題目)", "config/experiment.yaml", "組員共同確認並記錄版本"],
-    ["2", "實驗呈現程式 (提示、節拍 beep、問卷、CSV 記錄)", "experiment/run_experiment.py", "--simulate 跑完 30 blocks，CSV 事件數正確"],
+    ["2", "實驗呈現程式 (提示、節拍 beep、問卷、CSV 記錄)", "experiment/run_experiment.py", "--simulate 跑完 15 blocks，CSV 事件數正確"],
     ["3", "條件順序隨機化 (每輪不同排列、可重現)", "rhi_eeg/schedule.py", "schedule.json 中每輪順序不同"],
     ["4", "Trigger 代碼表 + 三種後端 (dummy / parallel / serial)", "rhi_eeg/event_codes.py、experiment/triggers.py", "dummy 模式印出代碼"],
     ["5", "Trigger 現場測試程式", "experiment/test_trigger.py", "教學時段用；dummy 先跑通"],
-    ["6", "(已放棄) 壓電 + Arduino TTL 盒：無法接上放大器", "experiment/arduino/rhi_trigger/rhi_trigger.ino", "Serial Monitor 校正閾值；接線須助教同意"],
-    ["7", "分析環境 + EEGMamba 權重", "00_download_weights.py、00_check_env.py", "ENVIRONMENT OK；權重 strict 載入"],
-    ["8", "整條分析流程 (讀檔→分類)", "scripts/02–07、run_pipeline.py", "99_smoke_test 全部 PASS"],
-    ["9", "收資料當天紀錄表 (受試者、阻抗、異常事件)", "本文件 5.6 節", "列印帶到現場"],
+    ["6", "分析環境 + EEGMamba 權重", "00_download_weights.py、00_check_env.py", "ENVIRONMENT OK；權重 strict 載入"],
+    ["7", "整條分析流程 (讀檔→分類)", "scripts/02–07、run_pipeline.py", "99_smoke_test 全部 PASS"],
+    ["8", "收資料當天紀錄表 (受試者、阻抗、異常事件)", "本文件 5.6 節", "列印帶到現場"],
 ], [0.7, 5.6, 5.8, 4.5])
 P("為什麼需要「模擬資料」測試：", bold_prefix=None)
 B(["01_make_synthetic.py 依照真實實驗的時間軸與 trigger 代碼產生假 EEG，並植入已知效應 (中央頂葉 alpha/beta 依 Own < Other < Print 降低、"
@@ -235,14 +234,13 @@ CODE([
     "   ├─ requirements-analysis.txt          分析環境套件",
     "   ├─ requirements-experiment.txt        實驗電腦 (PsychoPy) 套件",
     "   ├─ config/",
-    "   │  ├─ experiment.yaml                 實驗：手、條件、輪數、時間、問卷、trigger 後端",
+    "   │  ├─ experiment.yaml                 實驗：刺激手 (R 或 L)、條件、輪數、時間、問卷、trigger 後端",
     "   │  └─ analysis.yaml                   分析：路徑、32 通道固定順序、分區、濾波、頻帶、CV、微調",
     "   ├─ experiment/                        (實驗電腦執行)",
-    "   │  ├─ run_experiment.py               主程式：setup → 60 s 戳點 → 問卷 → 甩手 30 s → 靜止 30 s",
+    "   │  ├─ run_experiment.py               主程式：setup → 60 s 戳點 → 問卷 (可跳過) → 甩手 30 s → 靜止 30 s",
     "   │  ├─ ui.py                           PsychoPyUI (正式) / ConsoleUI (模擬彩排)",
     "   │  ├─ triggers.py                     DummyTrigger / ParallelTrigger(0x3FF8) / SerialTrigger",
-    "   │  ├─ test_trigger.py                 現場送測試碼，對照 CURRY",
-    "   │  └─ arduino/rhi_trigger/rhi_trigger.ino   壓電偵測 + 8-bit TTL 輸出 (選用)",
+    "   │  └─ test_trigger.py                 現場送測試碼，對照 CURRY",
     "   ├─ rhi_eeg/                           共用函式庫 (分析電腦)",
     "   │  ├─ event_codes.py  schedule.py  config.py",
     "   │  ├─ io.py           讀 CURRY/FIF/EDF/BDF/SET/VHDR、讀 trigger、與 CSV 對齊 (含時鐘漂移校正)",
@@ -277,7 +275,7 @@ T(["ID", "功能需求", "實作位置"], [
     ["FR-1", "依受試者編號產生可重現、每輪不同的條件順序", "schedule.make_schedule"],
     ["FR-2", "給實驗者的視覺提示與 press/release 節拍 beep (3 s / 3 s)，顯示 induction / analysis 階段", "run_experiment.py, ui.py"],
     ["FR-3", "每個事件同時送出 trigger 並寫入 CSV (含實驗時間與牆鐘時間)", "run_experiment.event()"],
-    ["FR-4", "每個條件後收集 3 題 1–7 分問卷並記錄", "ui.rating, *_ratings.csv"],
+    ["FR-4", "每個條件後收集 3 題 1–7 分問卷並記錄；可按 S 跳過單次，或用 --no-questionnaire 整場關閉", "ui.rating, *_ratings.csv"],
     ["FR-5", "Esc 中止、--start-block 續跑", "run_experiment.py"],
     ["FR-6", "無 PsychoPy 也能模擬彩排 (加速時間)", "ConsoleUI, --simulate"],
     ["FR-7", "讀取 CURRY 或匯出格式；EEG trigger 與 CSV 自動對齊並校正時鐘漂移 (續跑時逐段對齊、重做的 block 取最後一次)；trigger 失效時可用 --offset", "io.align"],
@@ -296,31 +294,30 @@ T(["ID", "非功能需求", "規格"], [
 H("5.2 實驗規格書", 2)
 T(["項目", "規格"], [
     ["實驗類型", "類橡膠手錯覺 (RHI-like) 同步視觸覺刺激，within-subject 狀態分類"],
-    ["條件", "觀看的手：Own (看自己的手) / Other (自己手遮住、看協助者的手) / Print (自己手遮住、看彩色手部照片)；受刺激手：左、右各做 (共 6 種段落)。每輪 6 個 block，同一隻手的 3 個 block 連著做，先做哪隻手每輪輪替"],
-    ["Block 時間軸", "setup (不計時) → 倒數 3 s → 戳點 60 s (press 3 s / release 3 s × 10) → 問卷 → 甩手 30 s → 靜止 30 s"],
+    ["條件", "觀看的手：Own (看自己的手) / Other (自己手遮住、看協助者的手) / Print (自己手遮住、看彩色手部照片)；受刺激手：只用一隻 (左手或右手，experiment.yaml 的 hand 或 --hand)，整場固定。每輪 3 個 block"],
+    ["Block 時間軸", "setup (不計時) → 倒數 3 s → 戳點 60 s (press 3 s / release 3 s × 10) → 問卷 (可跳過) → 甩手 30 s → 靜止 30 s"],
     ["分析窗", "戳點開始後 20–60 s (前 20 s 為 induction 丟棄) → 10 個 4 s 片段；靜止期 5–30 s → 6 個 rest 片段"],
     ["輪數與順序", "5 輪；每輪三條件各一次，排列每輪不同 (6 種排列取 5 種，種子 = 2026 + 受試者編號)"],
-    ["資料量 / 人", "6 類 × 50 片段 = 300 (+ 180 rest)"],
-    ["時間 / 人", "約 30 × 2.5–3 分 ≈ 75–90 分鐘 (不含戴帽)；可在輪與輪之間讓受試者休息"],
-    ["問卷 (1–7)", "Q1 擁有感：我感覺眼前看到的那隻手是我自己的手；Q2 觸覺轉移：觸碰位置就是我看到棒子碰到的地方；Q3 控制題：好像有不只一隻手"],
+    ["資料量 / 人", "3 類 × 50 片段 = 150 (+ 90 rest)"],
+    ["時間 / 人", "約 15 × 2.5–3 分 ≈ 40–45 分鐘 (不含戴帽)；可在輪與輪之間讓受試者休息"],
+    ["問卷 (1–7，可跳過)", "Q1 擁有感：我感覺眼前看到的那隻手是我自己的手；Q2 觸覺轉移：觸碰位置就是我看到棒子碰到的地方；Q3 控制題：好像有不只一隻手"],
     ["混淆控制", "同一位實驗者、同節拍戳點；三種手擺同一位置與姿勢；燈光固定；受試者注視手不看螢幕；條件間甩手 + 靜止讓狀態重置"],
     ["受試者", "≥2 位 (含 1 位組員)，同意書；記錄慣用手、年齡、睡眠"],
 ], [3.0, 13.6])
 P("Trigger 代碼表 (rhi_eeg/event_codes.py)：", bold_prefix=None)
 T(["代碼", "事件", "說明"], [
     ["1 / 2", "TAP_PRESS / TAP_RELEASE", "每次按壓 / 放開；預設不送 (send_tap_triggers: false)，因 beep 與實際按壓差 >100 ms"],
-    ["4", "PIEZO", "壓電偵測到實際接觸 (Arduino；本次未使用)"],
     ["11 / 12 / 13", "BLOCK_START 右手 × Own / Other / Print", "戳點開始前 0.1 s 送出；分析以此 marker + 0.1 s 為戳點起點"],
     ["21 / 22 / 23", "BLOCK_START 左手 × Own / Other / Print", "同上"],
     ["30", "BLOCK_END", "60 s 戳點結束"],
-    ["40 / 50", "QUESTION / SHAKE", "問卷開始 / 甩手開始"],
+    ["40 / 50", "QUESTION / SHAKE", "問卷開始 (關閉問卷時不送) / 甩手開始"],
     ["60 / 61", "REST_START / REST_END", "靜止期 (正向對照 rest 片段)"],
     ["100 / 101", "EXP_START / EXP_END", "無 block trigger 時的單點對齊錨點"],
     ["111–115", "ROUND_START", "110 + 輪次"],
 ], [2.4, 6.0, 8.2])
 P("硬體：預設使用助教範例的平行埠 (psychopy.parallel, 位址 0x3FF8，實際位址到現場用裝置管理員確認)。"
-  "若現場電腦無平行埠，可改 serial 後端 + Arduino：PC 送 1 byte → Arduino D2–D9 輸出 8-bit TTL 10 ms；"
-  "壓電薄膜接 A0，超過閾值輸出代碼 4。接到放大器 trigger 輸入前務必與助教確認腳位與電壓。")
+  "若現場電腦無平行埠，可改 serial 後端 + USB-TTL 轉接器 (PC 送 1 byte 代碼)。"
+  "本實驗沒有壓電感測器，不偵測實際碰觸時間。接到放大器 trigger 輸入前務必與助教確認腳位與電壓。")
 
 H("5.3 資料規格", 2)
 T(["檔案", "內容 / 欄位"], [
@@ -361,11 +358,11 @@ T(["步驟", "參數 / 方法", "理由"], [
 H("5.5 測試與驗收規格", 2)
 T(["ID", "測試", "指令", "通過標準"], [
     ["T1", "環境與權重", "py scripts/00_check_env.py", "ENVIRONMENT OK、權重 strict 載入"],
-    ["T2", "實驗彩排", "py experiment/run_experiment.py --sub 99 --simulate", "30 blocks、300 個 tap_press 紀錄、exp_end"],
+    ["T2", "實驗彩排", "py experiment/run_experiment.py --sub 99 --simulate", "15 blocks、150 個 tap_press 紀錄、exp_end"],
     ["T3", "已知效應找回", "99_smoke_test (sub-90)", "BP+LDA viewed > 0.6"],
     ["T4", "無效應不洩漏", "99_smoke_test (sub-91)", "BP+LDA viewed < 0.55"],
     ["T5", "正向對照", "99_smoke_test", "tap vs rest > 0.8；F 檢定有顯著通道"],
-    ["T6", "Trigger 硬體", "python experiment/test_trigger.py --backend parallel", "CURRY 收到 14 個碼、順序正確"],
+    ["T6", "Trigger 硬體", "python experiment/test_trigger.py --backend parallel", "CURRY 收到 16 個碼、順序正確"],
     ["T7", "真實資料對齊", "py scripts/01_inspect_raw.py --sub N", "method = triggers、殘差 < 20 ms"],
 ], [1.0, 3.2, 7.4, 5.0])
 P("本次實作已在分析電腦 (Windows, Python 3.14, MNE 1.13) 上以模擬資料跑過 T2–T5；"
@@ -376,7 +373,7 @@ N(["前一天：充電、列印紀錄表與同意書、準備隔板 / 協助者 
    "到場：開 CURRY，戴帽、上膠，阻抗依助教標準；記錄實際取樣率與通道名稱。",
    "test_trigger.py 確認 CURRY 收到所有測試碼。",
    "CURRY 開始錄製 → 執行 run_experiment.py --sub N → 按 space 開始。",
-   "每個 block：依畫面佈置 → 受試者注視眼前的手、身體不動 → 實驗者依 beep 同步戳兩隻手 → 問卷口頭回答由實驗者輸入。",
+   "每個 block：依畫面佈置 → 受試者注視眼前的手、身體不動 → 實驗者依 beep 同步戳受試者的手與觀看的手 → 問卷口頭回答由實驗者輸入 (可按 S 跳過)。",
    "異常 (咳嗽、移動、trigger 未亮) 記在紀錄表 (block 編號 + 時間)；嚴重時按 Esc，CURRY 保持錄製，之後用 --start-block 續跑。",
    "結束：停止錄製、存檔、匯出；把 EEG 檔與 data/raw/sub-XX 的 CSV 一起備份兩份。",
    "當天執行 01_inspect_raw.py，確認對齊無誤後再讓受試者離開 (必要時補錄)。"])
@@ -412,7 +409,7 @@ CMD("下載權重後、每次換電腦。", "py scripts/00_check_env.py",
     "列出套件版本與 GPU；以 strict 模式載入權重 (每個參數名稱都必須對上) 並做一次前向運算，確認輸出形狀 (1, 32, 4, 200)。")
 CMD("修改實驗設定後、去器材教學前。", "py experiment/run_experiment.py --sub 99 --simulate --speed 30",
     "不需 PsychoPy：用終端機模擬整場實驗、時間加速 30 倍、問卷隨機作答。檢查 data/raw/sub-99/ 的 events.csv、ratings.csv、"
-    "schedule.json 是否完整 (30 個 block_start、300 個 tap_press)。")
+    "schedule.json 是否完整 (15 個 block_start、150 個 tap_press)。")
 CMD("所有分析程式的總驗收 (改過程式後也要重跑)。", "py scripts/99_smoke_test.py",
     "依序：實驗彩排 3 個 block → 產生有效應 (sub-90) 與無效應 (sub-91) 的模擬受試者 → 跑完 02–07 → 自動判定 5 項 PASS/FAIL。"
     "約 10–15 分鐘 (ICA 最久)。")
@@ -422,8 +419,8 @@ CMD("想單獨看模擬資料或測試參數。", ["py scripts/01_make_synthetic
 
 H("6.2 EEG 器材教學時段 (在實驗電腦)", 2)
 CMD("CURRY 開始錄製後。", "python experiment/test_trigger.py --backend parallel --address 0x3FF8",
-    "以 1 秒間隔送出 1, 2, 4, 11, 12, 13, 30, 40, 50, 60, 61, 100, 101, 64；對照 CURRY marker 是否全部出現且數值正確 "
-    "(64 是助教範例碼)。若用 Arduino：--backend serial --port COM3。")
+    "以 1 秒間隔送出 1, 2, 11, 12, 13, 21, 22, 23, 30, 40, 50, 60, 61, 100, 101, 64；對照 CURRY marker 是否全部出現且數值正確 "
+    "(64 是助教範例碼)。若用 USB-TTL 轉接器：--backend serial --port COM3。")
 CMD("trigger 確認後，把設定改成正式後端。", "notepad config/experiment.yaml   (trigger: backend: parallel)",
     "之後 run_experiment.py 不加 --trigger 也會用平行埠。")
 CMD("用組員當受試者做一次短試錄 (例如只跑 1 輪)。",
@@ -431,11 +428,11 @@ CMD("用組員當受試者做一次短試錄 (例如只跑 1 輪)。",
     "跑 1–2 個 block 後按 Esc 中止，立即在分析電腦跑 01_inspect_raw 確認對齊；沒問題再正式開始 (可刪掉試錄 CSV 重來)。")
 
 H("6.3 正式收資料", 2)
-CMD("CURRY 已開始錄製、受試者就位。", "python experiment/run_experiment.py --sub 1",
+CMD("CURRY 已開始錄製、受試者就位。", "python experiment/run_experiment.py --sub 1 --hand R",
     "顯示每個 block 的佈置說明 → 實驗者按 space → 倒數 → 60 s 戳點 (高音 = 按壓、低音 = 放開，畫面顯示 induction/analysis) → "
-    "問卷 (實驗者按 1–7) → 甩手 30 s → 靜止 30 s。每個事件即時送 trigger 並寫入 CSV。")
+    "問卷 (實驗者按 1–7，按 S 跳過；整場不做加 --no-questionnaire) → 甩手 30 s → 靜止 30 s。每個事件即時送 trigger 並寫入 CSV。")
 CMD("中途當機或按了 Esc。", "python experiment/run_experiment.py --sub 1 --trigger parallel --start-block 7",
-    "從第 7 個 block 繼續 (被中斷的 block 要整個重做，所以填中斷的那個 block 編號)；CSV 以附加模式寫入，條件順序與原本相同。"
+    "從第 7 個 block 繼續 (被中斷的 block 要整個重做，所以填中斷的那個 block 編號)；CSV 以附加模式寫入，條件順序與原本相同；若原本用了 --hand L，續跑時也要加。"
     "CURRY 不要停止錄製，讓整場只有一個 EEG 檔。分析時會依每次啟動自動分段對齊 (每次啟動時鐘都從 0 開始)，"
     "被重做的 block 只保留最後一次。")
 
@@ -457,11 +454,11 @@ CMD("前處理完成後。", "py scripts/03_epoch.py --sub 1",
     "印出每類片段數與 bad 數 (press-locked epochs 預設關閉)。")
 CMD("切段完成後。", "py scripts/04_stats.py --sub 1",
     "統計分析：各條件頻帶功率地形圖與 F 圖 (黑點 = FWER 校正後顯著)、F 檢定 CSV、對側 C3/C4 mu/beta 的 tap vs rest、"
-    "各條件 PSD、問卷長條圖與 Friedman 檢定；左右手各一組圖。")
+    "各條件 PSD、問卷長條圖與 Friedman 檢定 (沒有問卷資料時略過)。")
 CMD("統計完成後。", "py scripts/05_decoding.py --sub 1",
-    "解碼分析：每個電極單獨分類的準確率地形圖、各頻帶與各腦區的準確率、20–60 s 內各時間位置的準確率；左右手各一組。")
+    "解碼分析：每個電極單獨分類的準確率地形圖、各頻帶與各腦區的準確率、20–60 s 內各時間位置的準確率。")
 CMD("解碼完成後。", "py scripts/06_classify.py --sub 1",
-    "抽取 EEGMamba 凍結特徵 (首次會快取)，與 BP 基準一起以 LORO 巢狀 CV 分類三個任務 (viewed、tap_vs_rest、雙手時加 hand)；"
+    "抽取 EEGMamba 凍結特徵 (首次會快取)，與 BP 基準一起以 LORO 巢狀 CV 分類兩個任務 (viewed、tap_vs_rest)；"
     "對最佳 BP 與最佳 EEGMamba 模型做 block 置換檢定；輸出 classify.json、classify_table.csv、長條圖與混淆矩陣。"
     "加 --finetune (或在 analysis.yaml 開啟 finetune.enabled)，會額外在每個訓練折微調最後兩層 (BatchNorm head、類別加權 loss)。特徵快取會記錄權重檔指紋，換權重後自動重算。")
 CMD("所有受試者都做完。", "py scripts/07_summary.py --sub 1 2",
@@ -472,10 +469,10 @@ CMD("一次跑完 02–07 (或改參數後從某步重跑)。", ["py scripts/run
 
 # =====================================================================
 H("7. 結果判讀順序")
-N(["先看正向對照 (tap vs rest)：C3 mu/beta 應在戳點時下降、分類應明顯高於 50%。不成立 → 先回頭查資料品質與對齊。",
+N(["先看正向對照 (tap vs rest)：對側 (右手 C3 / 左手 C4) mu/beta 應在戳點時下降、分類應明顯高於 50%。不成立 → 先回頭查資料品質與對齊。",
    "再看主問題 (viewed)：與 33.3% 機率值與置換 p 比較；同時比較 EEGMamba 與 BP。",
    "分區解碼：若只有枕葉能分、中央頂葉不能 → 較可能是視覺差異而非擁有感。",
-   "問卷：Own > Other > Print 的擁有感是否成立 (操弄檢查)；與 EEG 結果互相對照。",
+   "問卷：Own > Other > Print 的擁有感是否成立 (操弄檢查)；與 EEG 結果互相對照 (有做問卷才適用)。",
    "兩位受試者分開報告 (個案系列)，不做母群體推論。"])
 
 H("8. 產出與報告章節對應")
@@ -484,9 +481,9 @@ T(["報告章節", "使用的產出"], [
     ["Methods：分析流程圖", "2.2 節資料流 (重畫成流程圖)"],
     ["Methods：Foundation model", "EEGMamba (Wang et al., Neural Networks 2025)、官方權重、凍結特徵 Method A/B、選用微調"],
     ["Results：資料品質", "qc_psd_raw/prep、ica_components、segment_counts.csv、preprocess_report.json"],
-    ["Results：統計", "topomaps_R/L.png、stats_F_R/L.csv、psd_conditions_R/L.png、ratings.png"],
-    ["Results：解碼", "decoding_channels_R/L.png、decoding_time_R/L.png"],
-    ["Results：分類", "classify_viewed_R/L.png、classify_tap_vs_rest_R/L.png、classify_hand.png、summary_classification.md"],
+    ["Results：統計", "topomaps_<手>.png、stats_F_<手>.csv、psd_conditions_<手>.png、ratings.png"],
+    ["Results：解碼", "decoding_channels_<手>.png、decoding_time_<手>.png"],
+    ["Results：分類", "classify_viewed_<手>.png、classify_tap_vs_rest_<手>.png、summary_classification.md"],
     ["Discussion", "第 7 節判讀順序、5.7 節風險 (視覺混淆、N=2、領域落差)"],
 ], [5.0, 11.6])
 

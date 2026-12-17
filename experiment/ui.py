@@ -6,7 +6,7 @@ ConsoleUI   no PsychoPy needed: prints to the terminal and runs `speed` times fa
             Used for dry runs (`--simulate`) to check the schedule, timing and CSV log.
 
 Both expose: now(), show(text), wait_until(t, text_fn), wait_key(keys), beep(freq),
-rating(question, lo, hi), close().  Escape aborts (raises KeyboardInterrupt).
+rating(question, lo, hi) -> int, or None if skipped (S key), close().  Escape aborts (raises KeyboardInterrupt).
 """
 import time
 
@@ -119,9 +119,11 @@ class PsychoPyUI:
         s.play()
 
     def rating(self, question, lo, hi):
-        keys = [str(i) for i in range(lo, hi + 1)] + [f"num_{i}" for i in range(lo, hi + 1)]
+        keys = [str(i) for i in range(lo, hi + 1)] + [f"num_{i}" for i in range(lo, hi + 1)] + ["s"]
         k = self.wait_key(keys, text=f"{question}\n\n請受試者口頭回答 {lo} (完全不同意) ~ {hi} (完全同意)\n"
-                                     f"實驗者按數字鍵輸入")
+                                     f"實驗者按數字鍵輸入，或按 S 跳過本次問卷")
+        if k == "s":
+            return None
         return int(k.replace("num_", ""))
 
     def close(self):

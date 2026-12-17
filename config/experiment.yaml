@@ -1,11 +1,12 @@
 # =====================================================================
 # 實驗設定檔 (experiment/run_experiment.py 讀取)
-# 視觸覺 (RHI-like) 實驗：觀看的手 3 條件 × 受刺激手 1~2 隻 × 5 輪
+# 視觸覺 (RHI-like) 實驗：觀看的手 3 條件 × 5 輪 (只刺激一隻手：左手或右手)
 # 修改本檔即可調整時間參數，不必改程式碼。
 # =====================================================================
 
-# 受刺激的手：["R", "L"] = 左右手都做 (每輪 6 個 block)；只做右手改成 ["R"]
-hands: ["R", "L"]
+# 受刺激的手：只用一隻，"R" = 右手、"L" = 左手 (每輪 3 個 block)。
+# 也可用 run_experiment.py --hand L 覆寫；同一位受試者整場必須用同一隻手。
+hand: "R"
 
 # 觀看的手 (類別)。順序決定 trigger 代碼 (index 1,2,3)
 viewed_hands: ["Own", "Other", "Print"]
@@ -29,7 +30,9 @@ metronome:
   beep_dur: 0.05
 
 # 擁有感問卷 (1~7 Likert，每個條件結束後回答；受試者口頭回答由實驗者鍵入)
+# 可跳過：問卷畫面按 S 跳過該 block 剩下的題目；整場都不做則設 enabled: false (或加 --no-questionnaire)
 questionnaire:
+  enabled: true
   scale_min: 1
   scale_max: 7
   items:
@@ -41,7 +44,7 @@ questionnaire:
 trigger:
   backend: dummy            # dummy | parallel | serial  (上機前用 dummy；教學時段再改 parallel)
   parallel_address: 0x3FF8  # 助教範例位址；到現場以裝置管理員確認
-  serial_port: COM3         # 若用 USB-TTL / Arduino 轉送
+  serial_port: COM3         # 若用 USB-TTL 轉接器 (serial 後端)
   pulse_ms: 10              # 脈衝寬度
   send_tap_triggers: false  # 不為每次按壓送 trigger：beep 與實際按壓差 >100 ms，不用於分析
 

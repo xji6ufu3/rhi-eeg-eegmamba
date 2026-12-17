@@ -2,7 +2,7 @@
 """Make a synthetic participant (default sub-90) that follows the real protocol and trigger codes.
 Run the full pipeline on it BEFORE recording: if a known effect is not recovered, the code is wrong.
 
-usage: python scripts/01_make_synthetic.py [--sub 90] [--effect 1.0] [--sfreq 250]
+usage: python scripts/01_make_synthetic.py [--sub 90] [--effect 1.0] [--sfreq 250] [--hand L]
        --effect 0  -> no condition effect (accuracy should be at chance: checks for leakage!)
 """
 import argparse
@@ -18,10 +18,13 @@ def main(argv=None):
     ap.add_argument("--effect", type=float, default=1.0)
     ap.add_argument("--sfreq", type=float, default=250.0)
     ap.add_argument("--rounds", type=int, default=None, help="override n_rounds (smaller = faster test)")
+    ap.add_argument("--hand", default=None, choices=["R", "L"], help="stimulated hand (default: config)")
     a = ap.parse_args(argv)
     cfg, ecfg = load_analysis(), load_experiment()
     if a.rounds:
         ecfg["n_rounds"] = a.rounds
+    if a.hand:
+        ecfg["hand"] = a.hand
     sid = sub_id(a.sub)
     out = cfg["paths"]["raw_dir"] / sid
     out.mkdir(parents=True, exist_ok=True)

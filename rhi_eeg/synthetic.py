@@ -16,6 +16,7 @@ import mne
 from . import event_codes as EC
 from .schedule import make_schedule
 
+RATING_COLS = ["subject", "block", "round", "hand", "viewed", "item", "rating", "t"]
 COND_GAIN = {"Own": 0.55, "Other": 0.75, "Print": 1.0}   # multiplier on centro-parietal alpha/beta
 
 
@@ -47,13 +48,15 @@ def simulate_log(sub, ecfg, setup_s=20.0, q_s=15.0):
             add("tap_release", EC.TAP_RELEASE, b, tp + T["press"])
         t = on + T["tapping"]
         add("block_end", EC.BLOCK_END, b)
-        add("question", EC.QUESTION, b)
+        with_q = ecfg["questionnaire"].get("enabled", True)
+        if with_q:
+            add("question", EC.QUESTION, b)
         base = {"Own": 6, "Other": 4.5, "Print": 3}[b["viewed"]]
-        for item in ecfg["questionnaire"]["items"]:
+        for item in ecfg["questionnaire"]["items"] if with_q else []:
             v = int(np.clip(round(base + rng.normal(0, 0.8) - (2 if "control" in item["id"] else 0)), 1, 7))
             ratings.append({"subject": sid, "block": b["block"], "round": b["round"], "hand": b["hand"],
                             "viewed": b["viewed"], "item": item["id"], "rating": v, "t": t})
-        t += q_s
+        t += q_s if with_q else 0
         add("shake", EC.SHAKE, b)
         t += T["shake"]
         add("rest_start", EC.REST_START, b)
@@ -61,7 +64,7 @@ def simulate_log(sub, ecfg, setup_s=20.0, q_s=15.0):
         add("rest_end", EC.REST_END, b)
     t += 2
     add("exp_end", EC.EXP_END)
-    return pd.DataFrame(rows), pd.DataFrame(ratings), t + 5
+    return pd.DataFrame(rows), pd.DataFrame(ratings, columns=RATING_COLS), t + 5
 
 
 def _band_noise(rng, n, sf, lo, hi):

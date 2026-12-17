@@ -2,8 +2,8 @@
 
 dummy     prints / logs only (use before the EEG tutorial session; no hardware needed)
 parallel  PsychoPy parallel port, as in the TA's sample (address 0x3FF8)
-serial    sends one byte to a USB-serial device (e.g. our Arduino, which then outputs
-          the 8-bit code on its digital pins to the amplifier's TTL input)
+serial    sends one byte to a USB-serial device (USB-TTL adapter that puts the 8-bit
+          code on the amplifier's trigger input); only if there is no parallel port
 """
 import time
 
@@ -42,11 +42,11 @@ class SerialTrigger:
     def __init__(self, port, pulse_ms=10, baud=115200):
         import serial                           # pip install pyserial
         self.ser = serial.Serial(port, baud, timeout=0)
-        time.sleep(2.0)                         # Arduino resets when the port opens
+        time.sleep(2.0)                         # some adapters reset when the port opens
         self.pulse = pulse_ms / 1000.0
 
     def send(self, code):
-        self.ser.write(bytes([int(code) & 0xFF]))   # Arduino holds the code for its own pulse width
+        self.ser.write(bytes([int(code) & 0xFF]))   # the adapter sets the pulse width
 
     def close(self):
         self.ser.close()

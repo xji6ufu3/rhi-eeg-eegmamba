@@ -2,9 +2,8 @@
 """Step 6: classification with the EEG foundation model (EEGMamba) vs a band-power baseline.
 
 Tasks (within participant, leave-one-round-out CV):
-  viewed       Own vs Other vs Print  (main question, per stimulated hand, chance 1/3)
+  viewed       Own vs Other vs Print  (main question, chance 1/3)
   tap_vs_rest  tapping vs rest        (positive control, chance 1/2)
-  hand         L vs R stimulation     (only if both hands were recorded)
 Feature sets x classifiers:
   BP           log band power (32 ch x 5 bands)        + LDA / SVM-linear
   EEGMamba-A   frozen, mean over channels & patches     + LR
@@ -67,9 +66,6 @@ def tasks_for(meta):
         sel2 = ok & (meta["hand"] == hand)
         T[f"tap_vs_rest_{hand}"] = (sel2.to_numpy(), (meta.loc[sel2, "kind"] == "tap").astype(int), ["rest", "tap"],
                                     (meta.loc[sel2, "block"] * 10 + (meta.loc[sel2, "kind"] == "tap")).to_numpy())
-    if meta["hand"].nunique() == 2:
-        sel = ok & (meta["kind"] == "tap")
-        T["hand"] = (sel.to_numpy(), (meta.loc[sel, "hand"] == "R").astype(int), ["L", "R"], meta.loc[sel, "block"].to_numpy())
     return T
 
 

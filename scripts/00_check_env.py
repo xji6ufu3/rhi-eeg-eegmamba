@@ -29,7 +29,7 @@ def main():
         pass
     cfg = load_analysis()
     ecfg = load_experiment()
-    print("  channels in config:", len(cfg["channels"]), "| hands:", ecfg["hands"], "| rounds:", ecfg["n_rounds"])
+    print("  channels in config:", len(cfg["channels"]), "| hand:", ecfg["hand"], "| rounds:", ecfg["n_rounds"])
     if len(set(cfg["channels"])) != len(cfg["channels"]):
         ok = False
         print("  [!!] duplicated channel names in config/analysis.yaml")

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Step 4: statistical analysis (per participant, per stimulated hand).
+"""Step 4: statistical analysis (per participant; one stimulated hand, R or L).
 
   a) band power topomaps per viewed-hand condition (block means, relative to the mean of conditions)
   b) permutation F test across conditions per channel x band (labels permuted within rounds,
@@ -7,7 +7,7 @@
   c) positive control: tap vs rest mu / beta power at the contralateral sensorimotor electrode
   d) PSD per condition (centro-parietal and occipital averages)
   e) press-locked time-frequency (ERD/ERS) at C3/Cz/C4 per condition
-  f) questionnaire: mean ratings + Friedman test
+  f) questionnaire (if answered): mean ratings + Friedman test
 usage: python scripts/04_stats.py --sub 1 [--n-perm 2000]
 """
 import argparse

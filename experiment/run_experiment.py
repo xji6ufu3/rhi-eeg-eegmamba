@@ -2,14 +2,18 @@
 """RHI-like visuo-tactile EEG experiment (Group 3) -- experimenter-paced PsychoPy script.
 
 One block = setup (untimed) -> 60-s synchronous tapping (3 s press / 3 s release, beep cues)
-            -> ownership questionnaire -> 30-s shake hand -> 30-s rest still.
-Blocks: rounds x (stimulated hand x viewed hand); see rhi_eeg/schedule.py for the order.
+            -> ownership questionnaire (skippable) -> 30-s shake hand -> 30-s rest still.
+One hand (R or L) is stimulated for the whole session.
+Blocks: rounds x viewed hand; see rhi_eeg/schedule.py for the order.
+Questionnaire: press S to skip the remaining items of a block, or --no-questionnaire for the whole session.
 Every event is sent as a trigger AND written immediately to a CSV log (crash-safe).
 
 usage
   dry run, no PsychoPy, 30x faster:  python experiment/run_experiment.py --sub 1 --simulate --speed 30
   real experiment:                   python experiment/run_experiment.py --sub 1
   real, override trigger backend:    python experiment/run_experiment.py --sub 1 --trigger parallel
+  stimulate the left hand:           python experiment/run_experiment.py --sub 1 --hand L
+  no questionnaire at all:           python experiment/run_experiment.py --sub 1 --no-questionnaire
   resume after a crash at block 7:   python experiment/run_experiment.py --sub 1 --start-block 7
 """
 import argparse
@@ -46,6 +50,15 @@ EVENT_FIELDS = ["subject", "block", "round", "hand", "viewed", "event", "code", 
 RATING_FIELDS = ["subject", "block", "round", "hand", "viewed", "item", "rating", "t"]
 
 
+def logged_hands(out_dir, sid):
+    """Stimulated hand(s) already present in this participant's event log."""
+    p = out_dir / f"{sid}_task-rhi_events.csv"
+    if not p.exists():
+        return set()
+    with open(p, newline="", encoding="utf-8-sig") as f:
+        return {r["hand"] for r in csv.DictReader(f) if r.get("hand")}
+
+
 class Logger:
     """Append-mode CSV writers; each row is flushed at once so a crash loses nothing."""
 
@@ -79,14 +92,26 @@ def main(argv=None):
     ap.add_argument("--simulate", action="store_true", help="console UI, no PsychoPy, fast")
     ap.add_argument("--speed", type=float, default=30.0, help="speed-up factor in --simulate")
     ap.add_argument("--trigger", default=None, choices=["dummy", "parallel", "serial"])
+    ap.add_argument("--hand", default=None, choices=["R", "L"], help="stimulated hand (default: config `hand`)")
+    ap.add_argument("--no-questionnaire", action="store_true", help="skip the questionnaire in every block")
     ap.add_argument("--start-block", type=int, default=1, help="resume from this block number")
     ap.add_argument("--out", default=None, help="output dir (default: config output_dir/sub-XX)")
     a = ap.parse_args(argv)
 
     cfg = load_experiment(a.config)
+    if a.hand:
+        cfg["hand"] = a.hand
+    if a.no_questionnaire:
+        cfg["questionnaire"]["enabled"] = False
+    q = cfg["questionnaire"]
+    ask = q.get("enabled", True)
     sid = sub_id(a.sub)
     out_dir = Path(a.out) if a.out else ROOT / cfg["output_dir"] / sid
     sched = make_schedule(int(str(a.sub).replace("sub-", "")), cfg)
+    other = logged_hands(out_dir, sid) - {cfg["hand"]}
+    if other:                                   # the log is appended to: never mix two hands in one participant
+        sys.exit(f"!! {sid} already has data for hand {'/'.join(sorted(other))} in {out_dir}, but this run uses "
+                 f"{cfg['hand']}.\n   Resume with --hand {sorted(other)[0]}, or move the old CSV files away first.")
     (out_dir).mkdir(parents=True, exist_ok=True)
     json.dump({"subject": sid, "created": dt.datetime.now().isoformat(), "config": cfg, "schedule": sched},
               open(out_dir / f"{sid}_task-rhi_schedule.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -110,7 +135,8 @@ def main(argv=None):
             sys.stderr.flush()
             ui.close()
             return
-    print(f"{sid}: {len(sched)} blocks, start at block {a.start_block}, trigger = {type(trig).__name__}, "
+    print(f"{sid}: {len(sched)} blocks, hand {cfg['hand']}, start at block {a.start_block}, "
+          f"questionnaire {'on' if ask else 'off'}, trigger = {type(trig).__name__}, "
           f"log -> {out_dir}", flush=True)
     log = Logger(out_dir, sid)
 
@@ -164,10 +190,13 @@ def main(argv=None):
             ui.wait_until(t_on + T["tapping"], lambda: status("○ 放開 RELEASE"))
             event("block_end", EC.BLOCK_END, blk)
             # ---- questionnaire
-            event("question", EC.QUESTION, blk)
-            q = cfg["questionnaire"]
-            for item in q["items"]:
+            if ask:
+                event("question", EC.QUESTION, blk)
+            for item in q["items"] if ask else []:
                 v = ui.rating(item["text"], q["scale_min"], q["scale_max"])
+                if v is None:                       # S key: skip the rest of this block's questionnaire
+                    event("question_skipped", None, blk)
+                    break
                 log.write("ratings", {"subject": sid, "block": blk["block"], "round": blk["round"], "hand": blk["hand"],
                                       "viewed": blk["viewed"], "item": item["id"], "rating": v, "t": f"{ui.now():.3f}"})
             # ---- shake + rest
