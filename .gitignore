@@ -7,6 +7,7 @@ venv/
 
 # Participant EEG data and everything derived from it (never commit human-subject data)
 data/
+!data/raw/
 results/
 
 # Model weights (third-party, ~13 MB; get them with scripts/00_download_weights.py)
