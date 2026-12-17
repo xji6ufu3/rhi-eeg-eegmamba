@@ -1,0 +1,154 @@
+{
+ "subject": "sub-01",
+ "created": "2026-12-17T10:17:52.973318",
+ "config": {
+  "hand": "R",
+  "viewed_hands": [
+   "Own",
+   "Other",
+   "Print"
+  ],
+  "n_rounds": 5,
+  "order_seed_base": 2026,
+  "timing": {
+   "tapping": 60,
+   "press": 3,
+   "release": 3,
+   "shake": 30,
+   "rest": 30,
+   "questionnaire_max": 60
+  },
+  "metronome": {
+   "beep": true,
+   "beep_freq_press": 1000,
+   "beep_freq_release": 600,
+   "beep_dur": 0.05
+  },
+  "questionnaire": {
+   "enabled": true,
+   "scale_min": 1,
+   "scale_max": 7,
+   "items": [
+    {
+     "id": "Q1_ownership",
+     "text": "我感覺眼前看到的那隻手是我自己的手"
+    },
+    {
+     "id": "Q2_touch",
+     "text": "我感覺觸碰的位置就是我看到棒子碰到的地方"
+    },
+    {
+     "id": "Q3_control",
+     "text": "我感覺我好像有不只一隻手 (控制題)"
+    }
+   ]
+  },
+  "trigger": {
+   "backend": "dummy",
+   "parallel_address": 16376,
+   "serial_port": "COM3",
+   "pulse_ms": 10,
+   "send_tap_triggers": false
+  },
+  "output_dir": "data/raw",
+  "screen": {
+   "fullscreen": false,
+   "size": [
+    1280,
+    800
+   ]
+  }
+ },
+ "schedule": [
+  {
+   "block": 1,
+   "round": 1,
+   "hand": "R",
+   "viewed": "Other"
+  },
+  {
+   "block": 2,
+   "round": 1,
+   "hand": "R",
+   "viewed": "Own"
+  },
+  {
+   "block": 3,
+   "round": 1,
+   "hand": "R",
+   "viewed": "Print"
+  },
+  {
+   "block": 4,
+   "round": 2,
+   "hand": "R",
+   "viewed": "Own"
+  },
+  {
+   "block": 5,
+   "round": 2,
+   "hand": "R",
+   "viewed": "Print"
+  },
+  {
+   "block": 6,
+   "round": 2,
+   "hand": "R",
+   "viewed": "Other"
+  },
+  {
+   "block": 7,
+   "round": 3,
+   "hand": "R",
+   "viewed": "Print"
+  },
+  {
+   "block": 8,
+   "round": 3,
+   "hand": "R",
+   "viewed": "Own"
+  },
+  {
+   "block": 9,
+   "round": 3,
+   "hand": "R",
+   "viewed": "Other"
+  },
+  {
+   "block": 10,
+   "round": 4,
+   "hand": "R",
+   "viewed": "Print"
+  },
+  {
+   "block": 11,
+   "round": 4,
+   "hand": "R",
+   "viewed": "Other"
+  },
+  {
+   "block": 12,
+   "round": 4,
+   "hand": "R",
+   "viewed": "Own"
+  },
+  {
+   "block": 13,
+   "round": 5,
+   "hand": "R",
+   "viewed": "Other"
+  },
+  {
+   "block": 14,
+   "round": 5,
+   "hand": "R",
+   "viewed": "Print"
+  },
+  {
+   "block": 15,
+   "round": 5,
+   "hand": "R",
+   "viewed": "Own"
+  }
+ ]
+}
