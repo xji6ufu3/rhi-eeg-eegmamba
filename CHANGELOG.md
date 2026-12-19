@@ -9,7 +9,7 @@
 - README 新增「Trigger 代碼」一節：碼表、後端，以及分析端如何用 trigger 對時。
 
 ### Changed
-- 組員修改 `.gitignore`，註解掉 `data/` 的排除規則，並提交 `data/raw/sub-01/` 的行為紀錄 CSV (`8cfd397`、`e9ab0df`)。文件已據此改寫資料政策；EEG 原檔與衍生資料是否仍排除，待團隊確認。
+- 組員修改 `.gitignore`，註解掉 `data/` 的排除規則，並提交 `data/raw/sub-01/` 的行為紀錄 CSV (`8cfd397`、`e9ab0df`)。兩位受試者皆同意資料上傳 GitHub，文件已據此寫明資料政策。
 
 ## 2026-12-17
 

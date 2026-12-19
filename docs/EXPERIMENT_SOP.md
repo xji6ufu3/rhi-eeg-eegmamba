@@ -4,7 +4,7 @@
 
 ## 1. 前一天
 
-- [ ] 筆電充電；列印紀錄表 (第 5 節) 與同意書
+- [ ] 筆電充電；列印紀錄表 (第 6 節)
 - [ ] 準備隔板、協助者 (給 Other 條件)、彩色手部照片面紙盒 (給 Print 條件)、戳棒
 - [ ] 在分析電腦上跑通自動驗收：`py scripts/99_smoke_test.py`，5 項全部 PASS
 - [ ] 在實驗電腦上彩排一次：`python experiment/run_experiment.py --sub 99 --simulate --speed 30`
@@ -37,7 +37,7 @@
 4. 每個 block：
    - 依畫面指示佈置該條件 (Own / Other / Print)，佈置完成按 `space`。
    - 受試者注視眼前的手、身體不動。
-   - 實驗者依 beep 同步戳受試者的手與觀看的手 (高音按壓、低音放開)，共 60 s。
+   - 實驗者依 beep 同步戳受試者的手與觀看的手，共 60 s。按壓提示音 1000 Hz、放開提示音 600 Hz (`metronome.beep_freq_press` / `_release`)。
    - 問卷：受試者口頭回答，實驗者輸入 1–7；按 `S` 跳過該 block 剩下的題目。
    - 甩手 30 s，再靜止 30 s。
 5. 全部 block 結束後，畫面提示可停止 CURRY 錄製。
@@ -63,7 +63,7 @@
    ```
 
    通過條件：通道齊全、`alignment method = triggers`、殘差 < 20 ms。
-4. **EEG 檔不要提交到 git**；行為紀錄 CSV 是否提交依 [DATA_SPEC.md](DATA_SPEC.md) 第 5 節的現況。`.gitignore` 現在不擋 `data/`，提交前先 `git status`。
+4. 資料可以上傳 GitHub (兩位受試者皆同意)，見 [DATA_SPEC.md](DATA_SPEC.md) 第 5 節。
 
 ## 6. 紀錄表
 

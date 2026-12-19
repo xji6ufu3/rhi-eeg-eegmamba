@@ -12,7 +12,7 @@
 
 ### 2.1 Block 起始碼 (條件)
 
-`碼 = 手的偏移量 (右 10、左 20) + 觀看的手序號 (Own 1、Other 2、Print 3)`，見 `block_code()`。序號順序由 `experiment.yaml` 的 `viewed_hands` 決定，**不要更動該清單的順序**，否則碼與條件的對應會改變。
+`碼 = 手的偏移量 (右 10、左 20) + 觀看的手序號 (Own 1、Other 2、Print 3)`，見 `block_code()`。序號來自 `event_codes.py` 的 `VIEWED = ["Own", "Other", "Print"]`。`block_code()` 用這個清單算碼，與 `experiment.yaml` 的 `viewed_hands` 順序無關 (yaml 的順序只影響 `schedule.py` 的條件排列；yaml 內的註解寫「順序決定 trigger 代碼」，與程式實作不符，以程式為準)。
 
 | 觀看的手 | 右手 | 左手 |
 |---|---|---|
@@ -20,7 +20,7 @@
 | Other（他人的手） | 12 | 22 |
 | Print（印刷假手） | 13 | 23 |
 
-block 起始碼在戳點開始前 0.1 s 送出，分析以該 marker + 0.1 s 作為戳點起點。
+戳點起點 = block 起始碼的時間 + 0.1 s：`run_experiment.py` 以 `event("block_start", ...) + 0.1` 作為 `t_on`，之後按壓的節拍都從 `t_on` 起算 (見 `run_experiment.py` 的 tapping 區段)；`io.py` 的 `TAP_ONSET_AFTER_BLOCK_START` 對應分析端的偏移。
 
 ### 2.2 其他事件
 
@@ -33,7 +33,7 @@ block 起始碼在戳點開始前 0.1 s 送出，分析以該 marker + 0.1 s 作
 | 50 | `SHAKE` | 甩手期開始 | |
 | 60 / 61 | `REST_START` / `REST_END` | 靜止休息的開始 / 結束 | |
 | 100 / 101 | `EXP_START` / `EXP_END` | 實驗開始 / 結束 | block trigger 失效時的單點對齊錨點 |
-| 111–119 | `ROUND_BASE` + 輪數 | 第 N 輪開始 | 預設 5 輪，即 111–115 |
+| 111–119 | `ROUND_BASE` + 輪數 | 第 N 輪開始 | 預設 5 輪，即 111–115；`NAMES` 只註冊到第 9 輪 |
 
 ### 2.3 為什麼預設不送敲擊 trigger
 
@@ -83,5 +83,4 @@ python experiment/test_trigger.py --backend parallel --address 0x3FF8
 
 - 新增或修改碼時，只改 `event_codes.py`，並同步更新本文件、`test_trigger.py` 的 `SEQ` 與 `CHANGELOG.md`。
 - 1–255 以外的值無法經 8-bit 資料線送出。
-- 避免與助教範例碼 64 衝突。
-- `ROUND_BASE` 加輪數不可與其他碼重疊：預設最多 9 輪 (111–119)；`NAMES` 表也只註冊到第 9 輪。
+- `test_trigger.py` 的測試序列最後送一個 64 (助教範例碼)，新增碼時避免與它衝突。

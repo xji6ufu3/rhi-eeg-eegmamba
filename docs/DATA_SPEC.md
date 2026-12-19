@@ -19,7 +19,7 @@ models/
 
 | 檔案 | 產生者 | 內容 |
 |---|---|---|
-| `sub-XX_task-rhi_eeg.<ext>` 或 CURRY 原檔 | CURRY | EEG。支援 `.cdt` / `.dat`、`.fif`、`.edf`、`.bdf`、`.set`、`.vhdr`；必須保留 trigger |
+| EEG 檔 (副檔名 `.cdt` / `.dat`、`.fif`、`.edf`、`.bdf`、`.set`、`.vhdr`) | CURRY | EEG；必須保留 trigger。`io.find_eeg_file` 取該資料夾內第一個符合副檔名的檔案，檔名不限 |
 | `sub-XX_task-rhi_events.csv` | `run_experiment.py` | 事件紀錄，每列即時寫入 |
 | `sub-XX_task-rhi_ratings.csv` | `run_experiment.py` | 問卷作答 (整場不做問卷時可能沒有此檔) |
 | `sub-XX_task-rhi_schedule.json` | `run_experiment.py` | 產生時間、完整實驗設定、條件順序 |
@@ -70,18 +70,13 @@ EEGMamba 的輸入是 `X.reshape(N, 32, 4, 200) / 100`，也就是 32 通道 × 
 
 模擬受試者使用編號 90 / 91，其結果不屬於真實資料。
 
-## 5. 隱私與資料處理規則
+## 5. 隱私與資料處理
 
-本專案涉及人類受試者的 EEG，規則如下：
-
-1. **目前的版本控制政策 (2026-12-17 組員修改 `.gitignore` 後的現況)：**
-   - `.gitignore` 已把 `data/` 的排除規則註解掉，目前只排除 `results/` 與 `models/*`。**`data/` 下的任何檔案都不再被自動忽略。**
-   - 組員刻意把 `data/raw/sub-01/` 的行為紀錄 (`events.csv`、`ratings.csv`、`schedule.json`) 提交進 repo，以便共享。這些檔案只有 `sub-XX` 代號，沒有姓名。
-   - **EEG 原檔 (`.cdt`、`.cdt.ceo`、`.cdt.dpo`、`.edf`、`.bdf`、`.fif`)、`data/derivatives/` 與 `results/` 仍不應提交**：檔案大、屬人類受試者資料，且由它們衍生的檔案同樣敏感。這一點**尚待團隊確認**；確認前請當作「不提交」。
-   - 建議的做法是讓 `.gitignore` 只放行行為紀錄，其餘仍排除，例如保留 `data/derivatives/` 與 EEG 副檔名的排除規則。修改 `.gitignore` 前先與組員討論。
-2. **`.gitignore` 現在幾乎不會替你擋任何資料。** 不要 `git add .` 或 `git add -A`；先 `git status`，只 `add` 明確的檔案。專案根目錄下另開的資料夾 (例如存放 CURRY 原檔的資料夾) 同樣不會被忽略。模擬受試者 (`sub-90`、`sub-91`、`sub-99`) 的資料也不需要提交。
-3. 受試者只用 `sub-XX` 代號，檔名、CSV、報告都不寫姓名。對照表另外保存，不放在 repo。
-4. 同意書與紀錄表 (含慣用手、年齡、睡眠時數) 另存，不放在 repo。
-5. 原始檔不覆寫；EEG 檔與 `data/raw/sub-XX` 的 CSV 一起備份至少兩份 (不要只靠 git，因為 EEG 檔不提交)。
-6. 若不該提交的資料 (EEG 原檔、含姓名的檔案) 不慎提交或推送過，單純刪檔不夠，歷史紀錄仍包含它；須清理 git 歷史 (包含遠端) 並通知組員與課程負責人。
-7. 第三方權重放在 `models/`，不進版本控制；來源與授權見 `scripts/00_download_weights.py` 與 README 的參考文獻。
+- 本專案只有 2 位受試者 (其中 1 位是組員)，兩位都同意把資料上傳到 GitHub，未來也不會增加受試者。因此 `data/` 下的資料可以提交到 repo。
+- 這個同意只涵蓋這 2 位受試者。**若日後增加受試者，須重新取得同意並重新檢討本節。**
+- 檔名與 CSV 以 `sub-XX` 代號識別受試者。
+- **檔案大小**：真實的 CURRY 原檔 `Acq 2026_12_17_1016.cdt` 約 308 MB，超過 GitHub 單檔 100 MB 的上限，不能用一般的 `git push` 上傳 (需要 Git LFS 或其他儲存方式)。目前 repo 內的真實資料只有 `data/raw/sub-01/` 的行為紀錄 CSV 與 schedule.json。
+- 模擬受試者 (`sub-90`、`sub-91`) 與彩排資料 (`sub-99`) 由 `scripts/99_smoke_test.py` 產生，`data/derivatives/` 由分析腳本產生；它們可以重新產生，不需要提交。
+- `.gitignore` 目前只排除 `results/` 與 `models/*`；`data/` 的排除規則已被註解掉。
+- 第三方權重放在 `models/`，不進版本控制；取得方式見 `scripts/00_download_weights.py`。
+- 原始檔不覆寫。

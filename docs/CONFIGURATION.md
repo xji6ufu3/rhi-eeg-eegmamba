@@ -7,7 +7,7 @@
 | 參數 | 預設 | 說明 |
 |---|---|---|
 | `hand` | `"R"` | 刺激的手，`"R"` 或 `"L"`。整場固定；`--hand` 可覆寫。同一位受試者若已有另一隻手的紀錄，程式拒絕執行 |
-| `viewed_hands` | `[Own, Other, Print]` | 條件清單。**順序決定 trigger 碼**，不可隨意更動 |
+| `viewed_hands` | `[Own, Other, Print]` | 條件清單，`schedule.py` 用它產生每輪的排列。trigger 碼不從這裡算，而是由 `event_codes.VIEWED` 決定 (yaml 內的註解寫「順序決定 trigger 代碼」，與程式不符)，兩邊的條件名稱必須一致 |
 | `n_rounds` | `5` | 每位受試者輪數；每輪每個條件各一次 |
 | `order_seed_base` | `2026` | 條件順序種子 = 此值 + 受試者編號 |
 | `timing.tapping` | `60` | 戳點總長 (s) |
@@ -93,6 +93,6 @@
 
 ## 4. 改設定的注意事項
 
-- 改 `viewed_hands` 順序、`hand`、`n_rounds` 或 `order_seed_base` 會改變條件排程與 trigger 碼，已錄的資料不可再用新設定分析。
+- 改 `viewed_hands`、`hand`、`n_rounds` 或 `order_seed_base` 會改變條件排程；已錄的資料應以錄製當時的設定分析 (`schedule.json` 存有當時的設定)。
 - 改了前處理或切段參數後，用 `run_pipeline.py --from N` 從對應步驟重跑。
 - 設定檔是實驗紀錄的一部分：`schedule.json` 會存下錄製當時的完整實驗設定。

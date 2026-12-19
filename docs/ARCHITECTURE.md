@@ -63,7 +63,7 @@
 
 ## 4. 擴充指引
 
-- **新增條件**：改 `experiment.yaml` 的 `viewed_hands`，同步修改 `event_codes.py` 的 `VIEWED`；條件超過 9 個時，右手碼 (11 起) 會與左手碼 (21 起) 重疊，須重新設計編碼。並更新 [TRIGGERS.md](TRIGGERS.md)。
+- **新增條件**：同步修改 `experiment.yaml` 的 `viewed_hands` 與 `event_codes.py` 的 `VIEWED` (trigger 碼由後者決定)；條件超過 9 個時，右手碼 (11 起) 會與左手碼 (21 起) 重疊，須重新設計編碼。並更新 [TRIGGERS.md](TRIGGERS.md)。
 - **新增 trigger 後端**：在 `triggers.py` 新增含 `send(code)` / `close()` 的類別，並在 `make_trigger()` 註冊。
 - **新增分析步驟**：在 `scripts/` 新增腳本，遵循既有的 `--sub`、`--config` 參數與 `_common` 匯入方式，並在 `run_pipeline.py` 的 `STEPS` 註冊。
 - **新增特徵 / 模型**：特徵放 `features.py`，模型放 `classify.py` 的 `models()`；保持 round / block 為單位的交叉驗證。

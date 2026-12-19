@@ -166,7 +166,7 @@ scripts/               00–07 依序執行的步驟、run_pipeline.py、99_smok
 docs/                  規格與說明文件 (*.md)；build_doc.py 產生 Word 版專案文件
 CONTRIBUTING.md  CHANGELOG.md   貢獻指南、變更紀錄
 models/                放 EEGMamba 權重 (不納入版本控制)
-data/  results/        受試者資料與輸出 (不納入版本控制)
+data/  results/        受試者資料與輸出 (`results/` 不納入版本控制)
 ```
 
 ## 驗證
@@ -183,7 +183,7 @@ data/  results/        受試者資料與輸出 (不納入版本控制)
 
 ## 資料與隱私
 
-本 repo **不應包含受試者 EEG 原檔、衍生資料、分析結果或模型權重**。目前 repo 內只有 `data/raw/sub-01/` 的行為紀錄 CSV (只有 `sub-XX` 代號)。請勿提交真實 EEG；目前 `.gitignore` 只排除 `results/` 與 `models/*`，`data/` 的排除規則已被註解掉 (組員為了共享行為紀錄 CSV)，因此 EEG 原檔與衍生資料不會被自動擋下，提交前請自行檢查。政策現況與待確認事項見 [docs/DATA_SPEC.md](docs/DATA_SPEC.md)。
+受試者以 `sub-XX` 代號命名檔案與紀錄。`.gitignore` 排除 `results/` 與 `models/*` (權重請用 `scripts/00_download_weights.py` 取得)；本專案只有 2 位受試者，兩位都同意資料上傳 GitHub，因此 `data/` 下的資料可以提交；細節見 [docs/DATA_SPEC.md](docs/DATA_SPEC.md)。
 
 ## 參考文獻
 
