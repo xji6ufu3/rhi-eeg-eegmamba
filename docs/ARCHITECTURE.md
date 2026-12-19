@@ -31,7 +31,7 @@
 | `rhi_eeg/` | 共用函式庫，見下表 |
 | `scripts/` | 依序執行的步驟 `00`–`07`、`run_pipeline.py`、`99_smoke_test.py` |
 | `docs/` | 本文件集；`build_doc.py` 另外產生 Word 版專案文件 |
-| `data/`、`results/`、`models/` | 受試者資料、輸出、權重。**不納入版本控制** |
+| `data/`、`results/`、`models/` | 受試者資料、輸出、權重。`results/`、`models/*` 不納入版本控制；`data/` 的政策見 [DATA_SPEC.md](DATA_SPEC.md) 第 5 節 |
 
 ### `rhi_eeg/` 模組
 

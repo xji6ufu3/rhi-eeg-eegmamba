@@ -31,4 +31,4 @@
 - 執行的完整指令與完整錯誤訊息
 - `01_inspect_raw.py` 的輸出 (通道、各 trigger 碼次數、對齊殘差)
 - Python、MNE、PyTorch 版本 (`py scripts/00_check_env.py` 會印出)
-- **不要附上真實 EEG 或問卷資料**，見 [DATA_SPEC.md](DATA_SPEC.md) 第 5 節
+- **不要附上真實 EEG 資料**，見 [DATA_SPEC.md](DATA_SPEC.md) 第 5 節

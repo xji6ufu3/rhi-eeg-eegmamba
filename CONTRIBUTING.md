@@ -19,12 +19,13 @@
 
 | 類別 | 原因 |
 |---|---|
-| 受試者 EEG (`.cdt`、`.cdt.ceo`、`.cdt.dpo`、`.edf`、`.bdf`、`.fif` 等)、CSV、問卷 | 人類受試者資料 |
-| `data/`、`results/` 的內容 | 由真實資料衍生 |
+| 受試者 EEG 原檔 (`.cdt`、`.cdt.ceo`、`.cdt.dpo`、`.edf`、`.bdf`、`.fif` 等) | 人類受試者資料，檔案大 |
+| `data/derivatives/`、`results/` 的內容 | 由真實資料衍生 |
+| 含姓名或可識別身分的任何檔案 | 隱私 |
 | `models/*` 的權重 | 第三方檔案，用 `00_download_weights.py` 取得 |
 | 密碼、金鑰、token | 安全 |
 
-`.gitignore` 只涵蓋 `data/`、`results/`、`models/`；放在其他資料夾的資料**不會**被忽略，細節見 [docs/DATA_SPEC.md](docs/DATA_SPEC.md) 第 5 節。
+目前 `.gitignore` 只排除 `results/` 與 `models/*`，`data/` 的排除規則已被組員註解掉 (為了共享 `data/raw/sub-XX/` 的行為紀錄 CSV)，所以**不能依賴 `.gitignore` 擋資料**。提交前先 `git status`，只 `add` 明確的檔案。政策現況與待確認事項見 [docs/DATA_SPEC.md](docs/DATA_SPEC.md) 第 5 節。
 
 ## 4. 程式風格
 

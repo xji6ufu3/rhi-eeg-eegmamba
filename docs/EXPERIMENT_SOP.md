@@ -63,7 +63,7 @@
    ```
 
    通過條件：通道齊全、`alignment method = triggers`、殘差 < 20 ms。
-4. 真實資料不要提交到 git，見 [DATA_SPEC.md](DATA_SPEC.md) 第 5 節。
+4. **EEG 檔不要提交到 git**；行為紀錄 CSV 是否提交依 [DATA_SPEC.md](DATA_SPEC.md) 第 5 節的現況。`.gitignore` 現在不擋 `data/`，提交前先 `git status`。
 
 ## 6. 紀錄表
 

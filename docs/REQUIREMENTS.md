@@ -32,7 +32,7 @@
 | NFR-1 | 時間精度 | trigger 脈衝 10 ms；trigger 與 CSV 對齊殘差 < 20 ms (`01_inspect_raw.py` 檢查) |
 | NFR-2 | 可重現 | 所有亂數固定種子 (條件順序、ICA、CV、置換)；參數全在 YAML，不寫死在程式 |
 | NFR-3 | 運算資源 | EEGMamba 為純 PyTorch 實作，Windows / CPU 即可執行，不需 `mamba-ssm` CUDA 擴充 |
-| NFR-4 | 資料安全與隱私 | 受試者以 `sub-XX` 代號，不寫姓名；原始檔不覆寫；真實資料不進版本控制，見 [DATA_SPEC.md](DATA_SPEC.md) |
+| NFR-4 | 資料安全與隱私 | 受試者以 `sub-XX` 代號，不寫姓名；原始檔不覆寫；EEG 原檔與衍生資料不進版本控制，政策現況見 [DATA_SPEC.md](DATA_SPEC.md) |
 | NFR-5 | 可驗證 | `scripts/99_smoke_test.py` 自動檢查 5 項，錄資料前必須全部 PASS，見 [TESTING.md](TESTING.md) |
 | NFR-6 | 防呆與可追溯 | CSV 每列即時寫入 (當機不遺失)；可續跑；每步輸出 JSON 報告 (壞通道、ICA 排除、對齊殘差) |
 | NFR-7 | 可攜 | Python 3.10–3.14；實驗電腦與分析電腦的環境分開 (`requirements-experiment.txt` / `requirements-analysis.txt`) |

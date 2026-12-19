@@ -74,10 +74,14 @@ EEGMamba 的輸入是 `X.reshape(N, 32, 4, 200) / 100`，也就是 32 通道 × 
 
 本專案涉及人類受試者的 EEG，規則如下：
 
-1. **真實資料不進版本控制。** `.gitignore` 已排除 `data/`、`results/` 與 `models/*`。EEG 原檔 (`.cdt`、`.cdt.ceo`、`.cdt.dpo` 等)、CSV、問卷與任何由它們衍生的檔案，都**不可** `git add`。
-2. **不要把資料放在專案資料夾的其他位置後直接 `git add .`。** `.gitignore` 只涵蓋上述路徑；放在其他資料夾 (例如專案根目錄下另開的資料夾) 的檔案不會被忽略。提交前務必用 `git status` 檢查，並只 `add` 明確的檔案。
+1. **目前的版本控制政策 (2026-12-17 組員修改 `.gitignore` 後的現況)：**
+   - `.gitignore` 已把 `data/` 的排除規則註解掉，目前只排除 `results/` 與 `models/*`。**`data/` 下的任何檔案都不再被自動忽略。**
+   - 組員刻意把 `data/raw/sub-01/` 的行為紀錄 (`events.csv`、`ratings.csv`、`schedule.json`) 提交進 repo，以便共享。這些檔案只有 `sub-XX` 代號，沒有姓名。
+   - **EEG 原檔 (`.cdt`、`.cdt.ceo`、`.cdt.dpo`、`.edf`、`.bdf`、`.fif`)、`data/derivatives/` 與 `results/` 仍不應提交**：檔案大、屬人類受試者資料，且由它們衍生的檔案同樣敏感。這一點**尚待團隊確認**；確認前請當作「不提交」。
+   - 建議的做法是讓 `.gitignore` 只放行行為紀錄，其餘仍排除，例如保留 `data/derivatives/` 與 EEG 副檔名的排除規則。修改 `.gitignore` 前先與組員討論。
+2. **`.gitignore` 現在幾乎不會替你擋任何資料。** 不要 `git add .` 或 `git add -A`；先 `git status`，只 `add` 明確的檔案。專案根目錄下另開的資料夾 (例如存放 CURRY 原檔的資料夾) 同樣不會被忽略。模擬受試者 (`sub-90`、`sub-91`、`sub-99`) 的資料也不需要提交。
 3. 受試者只用 `sub-XX` 代號，檔名、CSV、報告都不寫姓名。對照表另外保存，不放在 repo。
 4. 同意書與紀錄表 (含慣用手、年齡、睡眠時數) 另存，不放在 repo。
-5. 原始檔不覆寫；EEG 檔與 `data/raw/sub-XX` 的 CSV 一起備份至少兩份。
-6. 若真實資料不慎提交過，單純刪檔不夠，歷史紀錄仍包含它；須清理 git 歷史並通知課程或計畫負責人。
+5. 原始檔不覆寫；EEG 檔與 `data/raw/sub-XX` 的 CSV 一起備份至少兩份 (不要只靠 git，因為 EEG 檔不提交)。
+6. 若不該提交的資料 (EEG 原檔、含姓名的檔案) 不慎提交或推送過，單純刪檔不夠，歷史紀錄仍包含它；須清理 git 歷史 (包含遠端) 並通知組員與課程負責人。
 7. 第三方權重放在 `models/`，不進版本控制；來源與授權見 `scripts/00_download_weights.py` 與 README 的參考文獻。
