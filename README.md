@@ -28,6 +28,58 @@
 - 錄製：32 通道 EEG、CURRY 9；block 層級的 trigger 經平行埠 (預設 `0x3FF8`) 送出。每次按壓的時間只來自 beep，與實際碰觸相差 >100 ms，因此不送按壓 trigger、分析也不使用按壓時間。沒有壓電感測器，不偵測實際碰觸。
 - 跳過問卷：問卷畫面按 `S` 跳過該 block 剩下的題目（CSV 記錄 `question_skipped`）；整場不做則加 `--no-questionnaire` 或設 `questionnaire.enabled: false`。沒有問卷資料時，分析會自動略過問卷統計。
 
+## 文件
+
+完整索引見 [docs/README.md](docs/README.md)。
+
+| 想做的事 | 看這份 |
+|---|---|
+| 了解需求、實驗規格、限制 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) |
+| 了解程式架構、要改程式 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、[CONTRIBUTING.md](CONTRIBUTING.md) |
+| trigger 規格 | [docs/TRIGGERS.md](docs/TRIGGERS.md) |
+| 調整參數 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) |
+| 檔案格式與**資料隱私規則** | [docs/DATA_SPEC.md](docs/DATA_SPEC.md) |
+| 錄製當天操作 | [docs/EXPERIMENT_SOP.md](docs/EXPERIMENT_SOP.md) |
+| 分析方法 | [docs/ANALYSIS_METHODS.md](docs/ANALYSIS_METHODS.md) |
+| 驗收與測試 | [docs/TESTING.md](docs/TESTING.md) |
+| 出錯了 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
+| 版本變更 | [CHANGELOG.md](CHANGELOG.md) |
+
+## Trigger 代碼
+
+碼表的單一事實來源是 [`rhi_eeg/event_codes.py`](rhi_eeg/event_codes.py)，實驗程式、模擬器與分析程式都從這裡匯入；後端在 [`experiment/triggers.py`](experiment/triggers.py)，參數在 `config/experiment.yaml` 的 `trigger:` 區塊。每個 trigger 是 1–255 的 8-bit 數值，脈衝約 10 ms 後歸零。
+
+**條件編碼在 block 起始碼**：`手的偏移量 (右 10、左 20) + 觀看的手序號 (Own 1、Other 2、Print 3)`。
+
+| 觀看的手 | 右手 | 左手 |
+|---|---|---|
+| Own（自己的手） | 11 | 21 |
+| Other（他人的手） | 12 | 22 |
+| Print（印刷假手） | 13 | 23 |
+
+其他事件的碼不分條件：
+
+| 碼 | 事件 | 備註 |
+|---|---|---|
+| 1 / 2 | TAP_PRESS / TAP_RELEASE | **預設不送** (`send_tap_triggers: false`)：beep 與實際碰觸相差 >100 ms，分析也不用 |
+| 30 | BLOCK_END | 60 s 戳點結束 |
+| 40 | QUESTION | 問卷開始；關閉問卷時不送 |
+| 50 | SHAKE | 甩手開始 |
+| 60 / 61 | REST_START / REST_END | 靜止休息的開始 / 結束 |
+| 100 / 101 | EXP_START / EXP_END | 實驗開始 / 結束；也是 block trigger 失效時的對齊錨點 |
+| 111–119 | ROUND_START | 110 + 輪數 |
+
+**後端**：`dummy` (只印出，無硬體；`experiment.yaml` 預設) / `parallel` (PsychoPy 平行埠，`0x3FF8`) / `serial` (USB-TTL 轉接器，無平行埠時用)。正式錄製要改成 `parallel`，或加 `--trigger parallel`。上機時先跑 `experiment/test_trigger.py`，確認 CURRY 的 marker 與送出的碼一致。
+
+**分析端怎麼用 trigger**（`rhi_eeg/io.py` 的 `align`）：
+
+1. 條件標籤 (hand、viewed、round) **不是從 EEG 的 trigger 數值解出來的**，而是來自實驗程式寫的 CSV (`sub-XX_task-rhi_events.csv`)。
+2. EEG 裡的 block 起始碼 (11–13、21–23) 只用來對時：必須與 CSV 的 block_start 碼逐一相同、順序一致 (中斷重跑時也要一致)，再以線性擬合 (offset + 時鐘漂移) 把每個 CSV 事件轉成 EEG 時間 `eeg_time`。之後切段 (步驟 03) 都用 `eeg_time`。
+3. 對齊殘差 <20 ms 才算正常；`01_inspect_raw.py` 會印出 EEG 中各碼的次數與殘差，`alignment method` 應為 `triggers`。
+4. trigger 失效時：用 EXP_START (100) 當單點錨點，或 `--offset <EEG 中 exp_start 的時間(秒)>` 手動指定；此時只做固定偏移，不校正漂移，會印警告，須自行目視檢查。若 CSV 有多次 run (用過 `--start-block`) 則不能用手動 offset。
+
+完整規格 (後端、現場測試、失效備援、修改碼表的注意事項) 見 [docs/TRIGGERS.md](docs/TRIGGERS.md)。
+
 ## 分析流程
 
 ```
@@ -111,7 +163,8 @@ experiment/
 rhi_eeg/               共用函式庫：event_codes, schedule, io, preprocess, epoching, features,
                        stats, decoding, eegmamba_torch, foundation, classify, synthetic
 scripts/               00–07 依序執行的步驟、run_pipeline.py、99_smoke_test.py
-docs/build_doc.py      產生「專案流程與技術文件」Word 檔
+docs/                  規格與說明文件 (*.md)；build_doc.py 產生 Word 版專案文件
+CONTRIBUTING.md  CHANGELOG.md   貢獻指南、變更紀錄
 models/                放 EEGMamba 權重 (不納入版本控制)
 data/  results/        受試者資料與輸出 (不納入版本控制)
 ```
@@ -130,7 +183,7 @@ data/  results/        受試者資料與輸出 (不納入版本控制)
 
 ## 資料與隱私
 
-本 repo **不包含任何受試者資料、分析結果或模型權重**（見 `.gitignore`）。請勿將真實 EEG 或問卷資料提交至版本控制。
+本 repo **不包含任何受試者資料、分析結果或模型權重**（見 `.gitignore`）。請勿將真實 EEG 或問卷資料提交至版本控制；`.gitignore` 只涵蓋 `data/`、`results/`、`models/`，放在其他資料夾的資料不會被忽略，細節見 [docs/DATA_SPEC.md](docs/DATA_SPEC.md)。
 
 ## 參考文獻
 
